@@ -1,4 +1,5 @@
-import {isLocalWarriorTest} from './localWarrior/context';
+import {WarriorTestContext, isLocalWarriorTest} from './localWarrior/context';
+import { Warrior } from './localWarrior/Warrior';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
@@ -9,6 +10,6 @@ if (isLocalWarriorTest) {
   import('./localWarrior/TestMode').then(({TestMode}) => root.render(<TestMode><App /></TestMode>));
 } else root.render(
   <React.StrictMode>
-    <App />
+    <WarriorTestContext.Provider value={Warrior}><App /></WarriorTestContext.Provider>
   </React.StrictMode>
 );

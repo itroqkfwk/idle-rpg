@@ -2,10 +2,11 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { HeroSkeletalRig } from '../components/HeroSkeletalRig';
 import { animationClock } from '../utils/animationClock';
 import { combatAnchorRegistry, type HeroSceneAttachments } from '../utils/combatAnchorRegistry';
-import type { WarriorProps } from './context';
+import { isLocalWarriorTest, type WarriorProps } from './context';
+import './battle.css';
 import type { AnchorKey } from './renderer';
 import { loadWarrior, createPainter, clipTime, sample, extent, margin, type Assets } from './renderer';
-export const lab = new URLSearchParams(location.search).get('warrior') === 'lab';
+export const lab = isLocalWarriorTest && new URLSearchParams(location.search).get('warrior') === 'lab';
 export const defaults = {
   mode: 'rig',
   playing: true,
@@ -28,7 +29,7 @@ export const probe = {
   tipX: 0,
   tipY: 0
 };
-Object.assign(window, {
+if (isLocalWarriorTest) Object.assign(window, {
   __warriorProbe: probe
 });
 const supported = ['Idle', 'Move', 'Attack1', 'Attack2', 'Attack3', 'Hit', 'Victory'];
@@ -281,6 +282,6 @@ export function Warrior(props: WarriorProps) {
         visibility: options.bones || options.anchors ? 'visible' : 'hidden'
       }} aria-hidden="true" />
     </div>
-    {error && wantsRig && <small role="status">{error}</small>}
+    {isLocalWarriorTest && error && wantsRig && <small role="status">{error}</small>}
   </div>;
 }
