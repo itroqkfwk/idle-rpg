@@ -1,0 +1,16 @@
+.local-square {position:absolute;width:100%;aspect-ratio:1;left:0;top:50%;transform:translateY(-50%);pointer-events:none}
+.local-plane {position:absolute;width:175%;height:175%;left:-37.5%;top:-37.5%;max-width:none;pointer-events:none}
+.hero-sprite-wrapper:has(.local-slot[data-active="rig"]) {animation:none!important;transform:none!important}
+.war-lab {min-height:100dvh;padding:clamp(16px,4vw,48px);background:#172322;color:#f4efdf;font-family:system-ui,sans-serif}
+.war-lab h1 {font-size:1.65rem;margin:0 auto 18px;max-width:1000px}
+.war-field {position:relative;display:flex;justify-content:center;align-items:center;min-height:360px;height:47vh;border-radius:12px;background:linear-gradient(#19362c27,#19362c38),url('/assets/forest_bg.jpg') center 65% / cover;max-width:1000px;margin:auto}
+.war-field .hero-character-box {flex:none}
+.war-controls {display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:16px;background:#263835;color:#fff;max-width:1000px;margin:14px auto;border-radius:8px}
+.war-controls select,.war-controls button {padding:6px;color:#182523;background:#f4f2e7;border:0;border-radius:4px;font:inherit;cursor:pointer}
+.war-controls a {color:#b8ebe0}
+.war-lab p {max-width:1000px;margin:auto}
+.war-battle {position:fixed;bottom:5px;right:5px;z-index:99999;max-width:min(92vw,560px);background:#273c34;color:white;padding:5px 10px;border-radius:5px}
+.war-battle summary {cursor:pointer}
+
+
+.local-square > i {position:absolute;left:0;top:0;width:0;height:0}

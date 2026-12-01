@@ -1,9 +1,13 @@
+import {isLocalWarriorTest} from './localWarrior/context';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import './index.css';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const root = ReactDOM.createRoot(document.getElementById('root')!);
+if (isLocalWarriorTest) {
+  import('./localWarrior/TestMode').then(({TestMode}) => root.render(<TestMode><App /></TestMode>));
+} else root.render(
   <React.StrictMode>
     <App />
   </React.StrictMode>

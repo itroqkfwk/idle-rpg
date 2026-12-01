@@ -1,3 +1,4 @@
+import { WarriorTestContext } from '../localWarrior/context';
 import React, { useState, useEffect } from 'react';
 import { CharacterStats, Equipment, DamageNumberData, CharacterClassId, PromotionId, SkillEffectType } from '../types/game';
 import { HeroSkeletalRig } from './HeroSkeletalRig';
@@ -14,6 +15,8 @@ interface PlayerCharacterProps {
   isDefeated?: boolean;
   isMoving?: boolean;
   attackDurationMs?: number;
+  attackContactMs?: number;
+  attackEventId?: string;
   equippedWeapon?: Equipment;
   isHitStop?: boolean;
   damages?: DamageNumberData[];
@@ -33,7 +36,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
   isVictory = false,
   isDefeated = false,
   isMoving = false,
-  attackDurationMs,
+  attackDurationMs, attackContactMs, attackEventId,
   isHitStop,
   damages,
   classId = 'warrior',
@@ -53,6 +56,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     return () => clearTimeout(timer);
   }, [hpPercent]);
 
+  const LocalWarrior = React.useContext(WarriorTestContext);
   const isMage = classId === 'mage';
   const isPromotedActive = promotion !== 'none' && stats.level >= 30;
   const isSwordMaster = isPromotedActive && promotion === 'sword_master';
@@ -299,7 +303,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
         )}
 
         {/* Original 2D Anime Illustration (Default original_art mode) */}
-        <HeroSkeletalRig
+        {LocalWarrior && !isMage ? <LocalWarrior castingSkillType={castingSkillType} isAwakeningCasting={isAwakeningCasting} state={heroAnimState} duration={attackDurationMs} contact={attackContactMs} eventId={attackEventId} hitStop={isHitStop} /> : <HeroSkeletalRig
           classId={classId}
           animState={heroAnimState}
           castingSkillType={castingSkillType}
@@ -310,7 +314,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
           renderMode="original_art"
           fallbackSrc={spriteSrc}
           alt={roleTitle}
-        />
+        />}
 
         {/* Warrior Weapon Swing Blade Arc Glint */}
         {!isMage && (isAttacking || isCasting) && (

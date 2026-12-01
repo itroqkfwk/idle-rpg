@@ -37,6 +37,7 @@ interface HeroSkeletalRigProps {
   renderMode?: VisualRenderMode;
   paused?: boolean;
   replayToken?: number;
+  pngOnly?: boolean;
   fallbackSrc?: string;
   alt?: string;
   onAttachmentsUpdate?: (clientPts: HeroClientAttachments, progress: number) => void;
@@ -104,6 +105,7 @@ export const HeroSkeletalRig: React.FC<HeroSkeletalRigProps> = ({
   renderMode = DEFAULT_VISUAL_RENDER_MODE,
   paused = false,
   replayToken = 0,
+  pngOnly = false,
   fallbackSrc,
   alt = 'Hero',
   onAttachmentsUpdate,
@@ -116,7 +118,7 @@ export const HeroSkeletalRig: React.FC<HeroSkeletalRigProps> = ({
   const hostRef = useRef<HTMLElement | null>(null);
   const knightCanvas = useRef<HTMLCanvasElement>(null);
   const knight = useRef<ReturnType<typeof mountKnight>>(null);
-  const showKnight = classId === 'warrior' && isOriginalArt;
+  const showKnight = !pngOnly && classId === 'warrior' && isOriginalArt;
   useEffect(() => {
     const el = knightCanvas.current;
     if (!showKnight || !el) return;

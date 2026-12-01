@@ -440,6 +440,8 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
             isAwakeningCasting={isAwakeningCasting}
             basicComboStep={basicComboStep}
             attackDurationMs={basicAttackEvent?.animDurationMs}
+            attackContactMs={basicAttackEvent?.contactDelayMs}
+            attackEventId={basicAttackEvent?.id}
           />
           <PetCompanion
             pet={activePet}
