@@ -31,7 +31,7 @@ export const probe = {
 Object.assign(window, {
   __warriorProbe: probe
 });
-const supported = ['Idle', 'Move', 'Attack1', 'Hit', 'Victory'];
+const supported = ['Idle', 'Move', 'Attack1', 'Attack2', 'Attack3', 'Hit', 'Victory'];
 
 // Rest-pose landmarks in hero_knight.png source pixels.
 const rest: Record<AnchorKey, [number, number]> = {
@@ -132,7 +132,7 @@ export function Warrior(props: WarriorProps) {
       } = latest.current;
       const active = activeRef.current,
         eng = engine.current;
-      const key = [s.state, s.state === 'Attack1' ? s.eventId : '', o.replay].join('/');
+      const key = [s.state, s.state.startsWith('Attack') ? s.eventId : '', o.replay].join('/');
       const changed = key !== lastKey,
         dt = Math.max(0, now - prev);
       prev = now;
@@ -142,8 +142,8 @@ export function Warrior(props: WarriorProps) {
         elapsed = 0;
         lastKey = key;
       } else if (o.playing && !s.hitStop && document.visibilityState === 'visible') elapsed += dt * o.speed;
-      if (!lab && s.state === 'Attack1' && s.eventId) {
-        const stamp = /^ba_([0-9]+)_1$/.exec(s.eventId);
+      if (!lab && s.state.startsWith('Attack') && s.eventId) {
+        const stamp = /^ba_([0-9]+)_[123]$/.exec(s.eventId);
         if (stamp) elapsed = Math.max(0, Date.now() - Number(stamp[1]));
       }
       const pixel = el.getBoundingClientRect();
@@ -266,8 +266,8 @@ export function Warrior(props: WarriorProps) {
     };
   }, []);
   useEffect(() => () => combatAnchorRegistry.clearHeroAnchors(lab ? 'skill_preview' : 'main_battle'), []);
-  return <div className="hero-skeletal-stage hero-original-art-stage local-slot" data-active={active ? 'rig' : 'png'}>
-    {!active && <HeroSkeletalRig castingSkillType={props.castingSkillType} isAwakeningCasting={props.isAwakeningCasting} pngOnly classId="warrior" animState={props.state} attackDurationMs={props.duration} isHitStop={props.hitStop} isMainBattleHero={!lab} sceneContext={lab ? 'skill_preview' : 'main_battle'} paused={!options.playing} replayToken={options.replay} />}
+  return <div className="hero-skeletal-stage hero-original-art-stage local-slot" data-facing={wantsRig && !error ? 'enemy' : undefined} data-active={active ? 'rig' : 'png'}>
+    {!active && <HeroSkeletalRig fallbackSrc={wantsRig && !error ? './warrior-lab/battle-guard.png' : undefined} castingSkillType={props.castingSkillType} isAwakeningCasting={props.isAwakeningCasting} pngOnly classId="warrior" animState={props.state} attackDurationMs={props.duration} isHitStop={props.hitStop} isMainBattleHero={!lab} sceneContext={lab ? 'skill_preview' : 'main_battle'} paused={!options.playing} replayToken={options.replay} />}
     <div className="local-square" ref={slot}>
       <i /><i style={{
         left: '100%'

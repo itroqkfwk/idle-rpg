@@ -46,10 +46,10 @@ export const loadWarrior = () => pending ??= load().catch(error => {
 export type Assets = Awaited<ReturnType<typeof load>>;
 export function clipTime(clip: Clip, elapsed: number, duration?: number, contact?: number) {
   if (clip.loop) return elapsed % clip.durationMs;
-  const end = clip.id === 'attack_01' && duration ? duration : clip.durationMs;
+  const end = clip.id.startsWith('attack_') && duration ? duration : clip.durationMs;
   const t = Math.min(end, elapsed),
     hit = clip.events.contactMs;
-  if (clip.id === 'attack_01' && contact && contact < end) return t <= contact ? t * hit / contact : hit + (t - contact) * (clip.durationMs - hit) / (end - contact);
+  if (clip.id.startsWith('attack_') && contact && contact < end) return t <= contact ? t * hit / contact : hit + (t - contact) * (clip.durationMs - hit) / (end - contact);
   return t * clip.durationMs / end;
 }
 export function sample(data: Assets, clip: Clip, t: number, out: Float32Array) {

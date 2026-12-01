@@ -4,7 +4,7 @@ import { getDefaultSaveData } from '../utils/storage';
 import { WarriorTestContext } from './context';
 import { Controls, defaults, lab, Warrior } from './Warrior';
 import './test.css';
-const names = ['Idle', 'Run', 'Attack1', 'Hit', 'Victory'];
+const names = ['Idle', 'Run', 'Attack1', 'Attack2', 'Attack3', 'Hit', 'Victory'];
 export function TestMode({
   children
 }: {
@@ -40,7 +40,7 @@ export function TestMode({
   </section>;
   return <Controls.Provider value={o}><WarriorTestContext.Provider value={Warrior}>
     {lab && save ? <main className="war-lab"><h1>전사 애니메이션</h1>
-      <div className="war-field"><PlayerCharacter stats={save.stats} maxHp={save.stats.currentHp} isAttacking={state === 'Attack1'} attackDurationMs={280} attackContactMs={120} isMoving={state === 'Run'} isHit={state === 'Hit'} isVictory={state === 'Victory'} /></div>
+      <div className="war-field"><PlayerCharacter stats={save.stats} maxHp={save.stats.currentHp} isAttacking={state.startsWith('Attack')} basicComboStep={state==='Attack3'?3:state==='Attack2'?2:1} attackDurationMs={state==='Attack3'?420:state==='Attack2'?320:280} attackContactMs={state==='Attack3'?190:state==='Attack2'?150:120} isMoving={state === 'Run'} isHit={state === 'Hit'} isVictory={state === 'Victory'} /></div>
       {controls}{o.anchors && <p>노랑 검 끝 · 청록 왼손 · 분홍 오른손</p>}
     </main> : <>{children}<details className="war-battle"><summary>전사 테스트</summary>{controls}</details></>}
   </WarriorTestContext.Provider></Controls.Provider>;

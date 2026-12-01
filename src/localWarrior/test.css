@@ -14,3 +14,4 @@
 
 
 .local-square > i {position:absolute;left:0;top:0;width:0;height:0}
+.hero-sprite-wrapper:has(.local-slot[data-facing="enemy"]) .hero-afterimage-ghost {content:url("/warrior-lab/battle-guard.png")}

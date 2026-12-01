@@ -29,6 +29,8 @@ for k,(x,y,w,h) in rects.items():
     im = np.asarray(images[k].resize((w,h), Image.Resampling.LANCZOS))
     atlas.paste(Image.fromarray(np.pad(im, ((2,2),(2,2),(0,0)), mode="edge")),(x-2,y-2))
 atlas.save(out/"atlas.png")
+with Image.open(root/"guard.png") as guard:
+    guard.resize((512,512), Image.Resampling.LANCZOS).save(out/"battle-guard.png")
 uv=[]; indices=[];head=[]; clips={}
 for layer in layers:
     start=len(uv); pts=np.array(layer["vertices"])
@@ -43,7 +45,7 @@ local=(np.array(face["vertices"])-face["xy"])/face["size"]
 for key in ["head","blink1","blink2","blink3","smile"]:
     x,y,w,h=rects[key];faceUV.append(((local*[w,h]+[x,y])/atlas.size).tolist())
 tracks=[]
-for name in ["Idle","Run","Attack1","Hit","Victory"]:
+for name in ["Idle","Run","Attack1","Attack2","Attack3","Hit","Victory"]:
     data=read(root/f"export/{name}.json")
     info={k:v for k,v in data.items() if k!="samples"}
     info["offset"]=len(tracks);info["frames"]=[]
