@@ -6,7 +6,7 @@ import { combatAnchorRegistry, type HeroSceneAttachments } from '../utils/combat
 import { isLocalWarriorTest, type WarriorProps } from './context';
 import './battle.css';
 import type { AnchorKey } from './renderer';
-import { loadWarrior, createPainter, clipTime, sample, extent, margin, type Assets } from './renderer';
+import { loadCharacterRig, createPainter, clipTime, sample, extent, margin, type Assets } from './renderer';
 export const lab = isLocalWarriorTest && new URLSearchParams(location.search).get('warrior') === 'lab';
 export const defaults = {
   mode: 'rig',
@@ -36,7 +36,7 @@ if (isLocalWarriorTest) Object.assign(window, {
 const supported = ['Idle', 'Move', 'Attack1', 'Attack2', 'Attack3', 'Hit', 'Victory', 'SkillCast'];
 
 // Rest-pose landmarks in hero_knight.png source pixels.
-const rest: Record<AnchorKey, [number, number]> = {
+const warriorRest: Record<AnchorKey, [number, number]> = {
   weaponTip: [944, 77],
   staffTip: [944, 77],
   weaponGrip: [507, 650],
@@ -47,7 +47,14 @@ const rest: Record<AnchorKey, [number, number]> = {
   bodyCenter: [490, 534],
   groundContact: [500, 1000]
 };
+const mageRest: typeof warriorRest = {
+  weaponTip: [825, 329], staffTip: [825, 329], weaponGrip: [759, 538],
+  leftHand: [492, 548], rightHand: [759, 538], leftFoot: [435, 927],
+  rightFoot: [626, 926], bodyCenter: [553, 540], groundContact: [530, 940]
+};
+
 export function Warrior(props: WarriorProps) {
+  const rest = props.classId === 'mage' ? mageRest : warriorRest;
   const options = useContext(Controls),
     latest = useRef({
       props,
@@ -83,7 +90,7 @@ export function Warrior(props: WarriorProps) {
     };
     el.addEventListener('webglcontextlost', lost);
     setError('');
-    loadWarrior().then(data => {
+    loadCharacterRig(props.classId).then(data => {
       if (!alive) return;
       const painter = createPainter(el, data);
       const count = 2 * (data.rig.uv.length + data.rig.bones.length * 2 + data.rig.anchors.length);
@@ -106,7 +113,7 @@ export function Warrior(props: WarriorProps) {
       engine.current = null;
       setReady(false);
     };
-  }, [wantsRig]);
+  }, [wantsRig, props.classId]);
   const active = wantsRig && ready && supported.includes(props.state);
   const activeRef = useRef(active);
   activeRef.current = active;
@@ -136,7 +143,7 @@ export function Warrior(props: WarriorProps) {
       const active = activeRef.current,
         eng = engine.current;
       const isSkill = s.state === 'SkillCast';
-      const clipKey = isSkill ? resolveHeroClipId('warrior', s.state, s.castingSkillType, s.isAwakeningCasting) : s.state;
+      const clipKey = isSkill ? resolveHeroClipId(s.classId, s.state, s.castingSkillType, s.isAwakeningCasting) : s.state;
       const key = [clipKey, s.state.startsWith('Attack') ? s.eventId : '', o.replay].join('/');
       const changed = key !== lastKey,
         dt = Math.max(0, now - prev);
@@ -210,7 +217,7 @@ export function Warrior(props: WarriorProps) {
         });
         pts = {
           ...anchors,
-          classId: 'warrior',
+          classId: s.classId,
           animState: s.state,
           clipId: clip.id,
           updatedAt: now,
@@ -282,8 +289,8 @@ export function Warrior(props: WarriorProps) {
     };
   }, []);
   useEffect(() => () => combatAnchorRegistry.clearHeroAnchors(lab ? 'skill_preview' : 'main_battle'), []);
-  return <div className="hero-skeletal-stage hero-original-art-stage local-slot" data-facing={wantsRig && !error ? 'enemy' : undefined} data-active={active ? 'rig' : 'png'}>
-    {!active && <HeroSkeletalRig fallbackSrc={wantsRig && !error ? './warrior-lab/battle-guard.png' : undefined} castingSkillType={props.castingSkillType} isAwakeningCasting={props.isAwakeningCasting} pngOnly classId="warrior" animState={props.state} attackDurationMs={props.duration} isHitStop={props.hitStop} isMainBattleHero={!lab} sceneContext={lab ? 'skill_preview' : 'main_battle'} paused={!options.playing} replayToken={options.replay} />}
+  return <div className="hero-skeletal-stage hero-original-art-stage local-slot" data-rig-class={props.classId} data-facing={wantsRig && !error ? 'enemy' : undefined} data-active={active ? 'rig' : 'png'}>
+    {!active && <HeroSkeletalRig fallbackSrc={wantsRig && !error ? './'+props.classId+'-lab/battle-guard.png' : undefined} castingSkillType={props.castingSkillType} isAwakeningCasting={props.isAwakeningCasting} pngOnly classId={props.classId} animState={props.state} attackDurationMs={props.duration} isHitStop={props.hitStop} isMainBattleHero={!lab} sceneContext={lab ? 'skill_preview' : 'main_battle'} paused={!options.playing} replayToken={options.replay} />}
     <div className="local-square" ref={slot}>
       <i /><i style={{
         left: '100%'
@@ -292,7 +299,7 @@ export function Warrior(props: WarriorProps) {
       }} />
       {wantsRig && <canvas ref={canvas} className="local-plane" style={{
         visibility: active ? 'visible' : 'hidden'
-      }} aria-label="전사 리그" />}
+      }} aria-label={props.classId === 'mage' ? '법사 리그' : '전사 리그'} />}
       <canvas ref={overlay} className="local-plane" style={{
         visibility: options.bones || options.anchors ? 'visible' : 'hidden'
       }} aria-hidden="true" />

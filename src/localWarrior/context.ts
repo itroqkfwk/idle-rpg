@@ -1,6 +1,7 @@
 import { createContext, type ComponentType } from 'react';
 import type { HeroRigState } from '../data/heroAnimationClips';
 export interface WarriorProps {
+  classId: import('../types/game').CharacterClassId;
   state: HeroRigState;
   castingSkillType?: import('../types/game').SkillEffectType | null;
   isAwakeningCasting?: boolean;

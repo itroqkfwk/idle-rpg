@@ -7,8 +7,10 @@ from PIL import Image
 
 parser = argparse.ArgumentParser()
 parser.add_argument("source", type=Path)
-root = parser.parse_args().source
-out = Path(__file__).resolve().parents[1] / "public" / "warrior-lab"
+parser.add_argument("--class-id", choices=["warrior", "mage"], default="warrior")
+args = parser.parse_args()
+root = args.source
+out = Path(__file__).resolve().parents[1] / "public" / f"{args.class_id}-lab"
 out.mkdir(exist_ok=True)
 read = lambda path: json.loads(path.read_text(encoding="utf8"))
 bind = read(root / "export/bind.json")
@@ -46,7 +48,7 @@ for key in ["head","blink1","blink2","blink3","smile"]:
     x,y,w,h=rects[key];faceUV.append(((local*[w,h]+[x,y])/atlas.size).tolist())
 tracks=[]
 clip_names = ["Idle", "Run", "Attack1", "Attack2", "Attack3", "Hit", "Victory"]
-clip_names.extend(p.stem for p in sorted((root/"export").glob("skill_warrior_*.json")))
+clip_names.extend(p.stem for p in sorted((root/"export").glob(f"skill_{args.class_id}_*.json")))
 for name in clip_names:
     data=read(root/f"export/{name}.json")
     info={k:v for k,v in data.items() if k!="samples"}

@@ -1,3 +1,4 @@
+import type { CharacterClassId } from '../types/game';
 import type { HeroSceneAttachments } from '../utils/combatAnchorRegistry';
 export type AnchorKey = Exclude<keyof HeroSceneAttachments, 'updatedAt' | 'classId' | 'clipId' | 'animState' | 'canvasRect'>;
 type Pair = [number, number];
@@ -22,8 +23,8 @@ interface Manifest {
   clips: Record<string, Clip>;
   atlas: Pair;
 }
-async function load() {
-  const base = './warrior-lab/';
+async function load(classId: CharacterClassId) {
+  const base = './'+classId+'-lab/';
   async function get(file: string) {
     const response = await fetch(base + file);
     if (!response.ok) throw new Error(file + ' ' + response.status);
@@ -38,11 +39,17 @@ async function load() {
     image
   };
 }
-let pending: ReturnType<typeof load> | undefined;
-export const loadWarrior = () => pending ??= load().catch(error => {
-  pending = undefined;
-  throw error;
-});
+const pending = new Map<CharacterClassId, ReturnType<typeof load>>();
+export function loadCharacterRig(classId: CharacterClassId) {
+  const cached = pending.get(classId);
+  if (cached) return cached;
+  const request = load(classId).catch(error => {
+    pending.delete(classId);
+    throw error;
+  });
+  pending.set(classId, request);
+  return request;
+}
 export type Assets = Awaited<ReturnType<typeof load>>;
 export function clipTime(clip: Clip, elapsed: number, duration?: number, contact?: number) {
   if (clip.loop) return elapsed % clip.durationMs;

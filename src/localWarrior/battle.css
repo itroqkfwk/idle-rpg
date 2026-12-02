@@ -2,4 +2,7 @@
 .local-plane {position:absolute;width:175%;height:175%;left:-37.5%;top:-37.5%;max-width:none;pointer-events:none}
 .hero-sprite-wrapper:has(.local-slot[data-active="rig"]) {animation:none!important;transform:none!important}
 .local-square > i {position:absolute;left:0;top:0;width:0;height:0}
-.hero-sprite-wrapper:has(.local-slot[data-facing="enemy"]) .hero-afterimage-ghost {content:url("/warrior-lab/battle-guard.png")}
+.hero-sprite-wrapper:has(.local-slot[data-facing="enemy"][data-rig-class="warrior"]) .hero-afterimage-ghost {content:url("/warrior-lab/battle-guard.png")}
+
+.hero-sprite-wrapper:has(.local-slot[data-facing="enemy"][data-rig-class="mage"]) .hero-afterimage-ghost {content:url("/mage-lab/battle-guard.png")}
+.hero-sprite-wrapper:has(.local-slot[data-active="rig"][data-rig-class="mage"]) .mage-arcane-focus-layer {display:none}

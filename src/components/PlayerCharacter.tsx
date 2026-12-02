@@ -303,7 +303,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
         )}
 
         {/* Original 2D Anime Illustration (Default original_art mode) */}
-        {LocalWarrior && !isMage ? <LocalWarrior castingSkillType={castingSkillType} isAwakeningCasting={isAwakeningCasting} state={heroAnimState} duration={attackDurationMs} contact={attackContactMs} eventId={attackEventId} hitStop={isHitStop} /> : <HeroSkeletalRig
+        {LocalWarrior ? <LocalWarrior key={classId} classId={classId} castingSkillType={castingSkillType} isAwakeningCasting={isAwakeningCasting} state={heroAnimState} duration={attackDurationMs} contact={attackContactMs} eventId={attackEventId} hitStop={isHitStop} /> : <HeroSkeletalRig
           classId={classId}
           animState={heroAnimState}
           castingSkillType={castingSkillType}
