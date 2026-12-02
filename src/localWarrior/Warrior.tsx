@@ -1,3 +1,4 @@
+import { resolveHeroClipId } from '../data/heroAnimationClips';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { HeroSkeletalRig } from '../components/HeroSkeletalRig';
 import { animationClock } from '../utils/animationClock';
@@ -32,7 +33,7 @@ export const probe = {
 if (isLocalWarriorTest) Object.assign(window, {
   __warriorProbe: probe
 });
-const supported = ['Idle', 'Move', 'Attack1', 'Attack2', 'Attack3', 'Hit', 'Victory'];
+const supported = ['Idle', 'Move', 'Attack1', 'Attack2', 'Attack3', 'Hit', 'Victory', 'SkillCast'];
 
 // Rest-pose landmarks in hero_knight.png source pixels.
 const rest: Record<AnchorKey, [number, number]> = {
@@ -118,7 +119,8 @@ export function Warrior(props: WarriorProps) {
       transition = 0,
       wasRig = false,
       lastDraw = '',
-      lastMode = '';
+      lastMode = '',
+      hitStopElapsed = 0;
     let animations: Animation[] = [];
     const basis = Array.from(el.querySelectorAll('i'));
     const visibility = () => {
@@ -133,7 +135,9 @@ export function Warrior(props: WarriorProps) {
       } = latest.current;
       const active = activeRef.current,
         eng = engine.current;
-      const key = [s.state, s.state.startsWith('Attack') ? s.eventId : '', o.replay].join('/');
+      const isSkill = s.state === 'SkillCast';
+      const clipKey = isSkill ? resolveHeroClipId('warrior', s.state, s.castingSkillType, s.isAwakeningCasting) : s.state;
+      const key = [clipKey, s.state.startsWith('Attack') ? s.eventId : '', o.replay].join('/');
       const changed = key !== lastKey,
         dt = Math.max(0, now - prev);
       prev = now;
@@ -141,6 +145,7 @@ export function Warrior(props: WarriorProps) {
         transition = wasRig && active && lastKey && !lab ? 55 : 0;
         if (transition && eng) eng.from.set(eng.pose);
         elapsed = 0;
+        hitStopElapsed = 0;
         lastKey = key;
       } else if (o.playing && !s.hitStop && document.visibilityState === 'visible') elapsed += dt * o.speed;
       if (!lab && s.state.startsWith('Attack') && s.eventId) {
@@ -170,8 +175,18 @@ export function Warrior(props: WarriorProps) {
       const overlayCanvas = overlay.current!;
       if (active && eng) {
         const start = performance.now(),
-          clip = eng.data.rig.clips[s.state];
-        const time = clipTime(clip, elapsed, s.duration, s.contact);
+          clip = eng.data.rig.clips[clipKey];
+        // Skills hold the authored contact pose during hitstop, then finish
+        // their recovery within the existing combat action window.
+        if (isSkill && s.hitStop && elapsed > clip.events.contactMs - 60) {
+          elapsed = Math.max(elapsed, clip.events.contactMs);
+          hitStopElapsed += dt;
+        }
+        const contact = clip.events.contactMs;
+        const remaining = clip.durationMs - contact;
+        const time = isSkill && elapsed > contact
+          ? Math.min(clip.durationMs, contact + (elapsed - contact) * remaining / Math.max(1, remaining - hitStopElapsed))
+          : clipTime(clip, elapsed, s.duration, s.contact);
         const face = sample(eng.data, clip, time, eng.pose);
         if (transition && elapsed < transition) {
           const u = elapsed / transition,

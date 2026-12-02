@@ -1,10 +1,16 @@
+import type { SkillEffectType } from '../types/game';
 import React, { useState } from 'react';
 import { PlayerCharacter } from '../components/PlayerCharacter';
 import { getDefaultSaveData } from '../utils/storage';
 import { WarriorTestContext } from './context';
 import { Controls, defaults, lab, Warrior } from './Warrior';
 import './test.css';
-const names = ['Idle', 'Run', 'Attack1', 'Attack2', 'Attack3', 'Hit', 'Victory'];
+const skillPreviews = {
+  '강타': 'power_slash', '연속 베기': 'double_slash', '회전 베기': 'whirlwind',
+  '방패 강타': 'shield_bash', '지면 강타': 'ground_breaker', '검기': 'sword_wave',
+  '철벽': 'iron_fortress', '각성': 'heavenly_blade',
+} satisfies Record<string, SkillEffectType>;
+const names = ['Idle', 'Run', 'Attack1', 'Attack2', 'Attack3', 'Hit', 'Victory', ...Object.keys(skillPreviews)];
 export function TestMode({
   children
 }: {
@@ -22,6 +28,7 @@ export function TestMode({
       [key]: value
     }));
   }
+  const skill = skillPreviews[state as keyof typeof skillPreviews];
   const controls = <section className="war-controls" aria-label="전사 렌더링 설정">
     <label>렌더링 <select aria-label="렌더링" value={o.mode} onChange={e => option('mode', e.target.value)}>
       <option value="png">기존 원화</option><option value="rig">Blender 리그</option></select></label>
@@ -40,7 +47,7 @@ export function TestMode({
   </section>;
   return <Controls.Provider value={o}><WarriorTestContext.Provider value={Warrior}>
     {lab && save ? <main className="war-lab"><h1>전사 애니메이션</h1>
-      <div className="war-field"><PlayerCharacter stats={save.stats} maxHp={save.stats.currentHp} isAttacking={state.startsWith('Attack')} basicComboStep={state==='Attack3'?3:state==='Attack2'?2:1} attackDurationMs={state==='Attack3'?420:state==='Attack2'?320:280} attackContactMs={state==='Attack3'?190:state==='Attack2'?150:120} isMoving={state === 'Run'} isHit={state === 'Hit'} isVictory={state === 'Victory'} /></div>
+      <div className="war-field"><PlayerCharacter stats={save.stats} maxHp={save.stats.currentHp} isCasting={Boolean(skill)} castingSkillType={skill} isAwakeningCasting={state === '각성'} isAttacking={state.startsWith('Attack')} basicComboStep={state==='Attack3'?3:state==='Attack2'?2:1} attackDurationMs={state==='Attack3'?420:state==='Attack2'?320:280} attackContactMs={state==='Attack3'?190:state==='Attack2'?150:120} isMoving={state === 'Run'} isHit={state === 'Hit'} isVictory={state === 'Victory'} /></div>
       {controls}{o.anchors && <p>노랑 검 끝 · 청록 왼손 · 분홍 오른손</p>}
     </main> : <>{children}<details className="war-battle"><summary>전사 테스트</summary>{controls}</details></>}
   </WarriorTestContext.Provider></Controls.Provider>;

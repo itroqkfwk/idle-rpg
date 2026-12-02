@@ -45,7 +45,9 @@ local=(np.array(face["vertices"])-face["xy"])/face["size"]
 for key in ["head","blink1","blink2","blink3","smile"]:
     x,y,w,h=rects[key];faceUV.append(((local*[w,h]+[x,y])/atlas.size).tolist())
 tracks=[]
-for name in ["Idle","Run","Attack1","Attack2","Attack3","Hit","Victory"]:
+clip_names = ["Idle", "Run", "Attack1", "Attack2", "Attack3", "Hit", "Victory"]
+clip_names.extend(p.stem for p in sorted((root/"export").glob("skill_warrior_*.json")))
+for name in clip_names:
     data=read(root/f"export/{name}.json")
     info={k:v for k,v in data.items() if k!="samples"}
     info["offset"]=len(tracks);info["frames"]=[]
@@ -65,7 +67,7 @@ for name in ["Idle","Run","Attack1","Attack2","Attack3","Hit","Victory"]:
         assert np.abs(values).max()<32767
         tracks.append(values.astype("<i2"))
         info["frames"].append([f["tMs"],f["expression"]])
-    clips[data["animState"]]=info
+    clips[data["id"] if data["animState"] == "SkillCast" else data["animState"]] = info
 np.stack(tracks).tofile(out/"poses.bin")
 (out/"rig.json").write_text(json.dumps(dict(uv=uv,indices=indices,head=head,faceUV=faceUV,bones=list(bind["bones"]),anchors=anchors,clips=clips,atlas=atlas.size),separators=(",",":")),encoding="utf8")
 print(atlas.size,len(tracks),len(uv))
