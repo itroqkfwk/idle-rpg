@@ -24,14 +24,15 @@ interface Manifest {
   atlas: Pair;
 }
 async function load(classId: CharacterClassId) {
-  const base = './'+classId+'-lab/';
+  // Atlas, manifest and packed samples must come from the same revision.
+  const asset = (file: string) => './' + classId + '-lab/' + file + '?v=skills-20261204';
   async function get(file: string) {
-    const response = await fetch(base + file);
+    const response = await fetch(asset(file));
     if (!response.ok) throw new Error(file + ' ' + response.status);
     return response;
   }
   const image = new Image();
-  image.src = base + 'atlas.png';
+  image.src = asset('atlas.png');
   const [rig, buffer] = await Promise.all([get('rig.json').then(r => r.json() as Promise<Manifest>), get('poses.bin').then(r => r.arrayBuffer()), image.decode()]);
   return {
     rig,

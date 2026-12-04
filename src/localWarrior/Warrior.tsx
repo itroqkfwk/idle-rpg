@@ -143,7 +143,12 @@ export function Warrior(props: WarriorProps) {
       const active = activeRef.current,
         eng = engine.current;
       const isSkill = s.state === 'SkillCast';
-      const clipKey = isSkill ? resolveHeroClipId(s.classId, s.state, s.castingSkillType, s.isAwakeningCasting) : s.state;
+      const authoredSkill = s.castingSkillId && 'skill_' + s.classId + '_cast_' + s.castingSkillId;
+      const clipKey = isSkill
+        ? authoredSkill && eng?.data.rig.clips[authoredSkill]
+          ? authoredSkill
+          : resolveHeroClipId(s.classId, s.state, s.castingSkillType, s.isAwakeningCasting)
+        : s.state;
       const key = [clipKey, s.state.startsWith('Attack') ? s.eventId : '', o.replay].join('/');
       const changed = key !== lastKey,
         dt = Math.max(0, now - prev);

@@ -3,6 +3,7 @@ import type { HeroRigState } from '../data/heroAnimationClips';
 export interface WarriorProps {
   classId: import('../types/game').CharacterClassId;
   state: HeroRigState;
+  castingSkillId?: string | null;
   castingSkillType?: import('../types/game').SkillEffectType | null;
   isAwakeningCasting?: boolean;
   duration?: number;

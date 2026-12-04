@@ -436,6 +436,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
             classId={classId}
             promotion={promotion}
             isCasting={isCasting}
+            castingSkillId={castingSkillId}
             castingSkillType={castingSkillType}
             isAwakeningCasting={isAwakeningCasting}
             basicComboStep={basicComboStep}

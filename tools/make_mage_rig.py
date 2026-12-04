@@ -141,6 +141,24 @@ staff_release = {
  "skill_mage_nova_barrier": (.62,-19), "skill_mage_awakening": (.50,-34),
 }
 
+skill_families = {}
+config = json.loads(Path(__file__).with_name("skill_choreography.json").read_text("utf-8-sig"))
+for skill,(group,prepare,strike,reach,height,lean,shoulder,forearm) in config["mage"].items():
+    name = "skill_mage_cast_" + skill
+    family = "skill_mage_" + group
+    skill_families[name] = family
+    _, duration, contact, keys, *_ = styles[family]
+    first = max(i for i,(phase,_) in enumerate(keys) if phase < .5)
+    contact_angle = next(a for phase,a in keys if phase == 1)
+    poses = [(phase,prepare if i==first else strike if phase==1 else
+              value+(strike-contact_angle)*.55 if 1<phase<2 else value)
+             for i,(phase,value) in enumerate(keys)]
+    styles[name] = (name,duration,contact,poses,reach,height,lean)
+    gestures[name] = [(phase,(a+shoulder*min(phase,2-phase), b+forearm*min(phase,2-phase)))
+                      for phase,(a,b) in gestures[family]]
+    release_phase, angle = staff_release[family]
+    staff_release[name] = (release_phase,angle+(strike-contact_angle)*.7)
+
 def curve(t,keys):
     for (a,x),(b,y) in zip(keys,keys[1:]):
         if t<=b:
@@ -169,14 +187,15 @@ def pose(name,t):
         reach,height,lean=x*stroke,y*stroke,z*stroke
         lift=2*stroke
         nod=-1.6*stroke
-        if name=="skill_mage_sky_call":
+        family=skill_families.get(name,name)
+        if family=="skill_mage_sky_call":
             nod=-8*stroke
-        elif name=="skill_mage_ground_ritual":
+        elif family=="skill_mage_ground_ritual":
             lift=-10*stroke
             nod=8*stroke
-        elif name=="skill_mage_nova_barrier":
+        elif family=="skill_mage_nova_barrier":
             lean=-5*stroke
-        elif name=="skill_mage_awakening":
+        elif family=="skill_mage_awakening":
             nod=-7*curve(phase,[(0,0),(.55,1),(1,-.35),(2,0)])
         lag=curve(phase,[(0,0),(.68,1.5),(1.23,-4),(2,0)])
     elif name in ["Idle","Run"]:
@@ -209,7 +228,7 @@ anchor_bones={
 for name,(clip_id,duration,contact) in clips.items():
     samples=[]
     release=(240 if duration==820 else 160) if name in gestures else contact
-    for ms in sorted({*range(0,duration,20),release,contact,duration}):
+    for ms in sorted({*range(0,duration,40 if "_cast_" in name else 20),release,contact,duration}):
         matrices=pose(name,ms/duration)
         anchors={k:(matrices[b]@[x,y,1])[:2].round(5).tolist() for k,(b,x,y) in anchor_bones.items()}
         samples.append(dict(tMs=ms,expression=0,bones={k:v[:2].round(6).flatten().tolist() for k,v in matrices.items()},anchors=anchors))

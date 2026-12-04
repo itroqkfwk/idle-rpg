@@ -23,6 +23,7 @@ interface PlayerCharacterProps {
   classId?: CharacterClassId;
   promotion?: PromotionId;
   isCasting?: boolean;
+  castingSkillId?: string | null;
   castingSkillType?: SkillEffectType | null;
   isAwakeningCasting?: boolean;
   basicComboStep?: 1 | 2 | 3;
@@ -42,6 +43,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
   classId = 'warrior',
   promotion = 'none',
   isCasting = false,
+  castingSkillId,
   castingSkillType = null,
   isAwakeningCasting = false,
   basicComboStep = 1,
@@ -303,7 +305,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
         )}
 
         {/* Original 2D Anime Illustration (Default original_art mode) */}
-        {LocalWarrior ? <LocalWarrior key={classId} classId={classId} castingSkillType={castingSkillType} isAwakeningCasting={isAwakeningCasting} state={heroAnimState} duration={attackDurationMs} contact={attackContactMs} eventId={attackEventId} hitStop={isHitStop} /> : <HeroSkeletalRig
+        {LocalWarrior ? <LocalWarrior key={classId} classId={classId} castingSkillId={castingSkillId} castingSkillType={castingSkillType} isAwakeningCasting={isAwakeningCasting} state={heroAnimState} duration={attackDurationMs} contact={attackContactMs} eventId={attackEventId} hitStop={isHitStop} /> : <HeroSkeletalRig
           classId={classId}
           animState={heroAnimState}
           castingSkillType={castingSkillType}
