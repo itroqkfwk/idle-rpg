@@ -187,6 +187,18 @@ def pose(name,t):
         reach,height,lean=x*stroke,y*stroke,z*stroke
         lift=2*stroke
         nod=-1.6*stroke
+        if name=="Attack2":
+            shoulder=curve(phase,[(0,0),(.46,-17),(.72,-11),(1,-24),(2,0)])
+            forearm=curve(phase,[(0,0),(.46,-20),(.72,19),(1,30),(2,0)])
+        if name=="Attack3":
+            shoulder=curve(phase,[(0,0),(.45,-22),(.65,-26),(1,-37),(2,0)])
+            forearm=curve(phase,[(0,0),(.45,-26),(.65,-18),(1,24),(2,0)])
+            nod=curve(phase,[(0,0),(.45,-5),(1,3),(2,0)])
+        if name in ("skill_mage_cast_fireball","skill_mage_cast_ice_spear"):
+            recoil=curve(phase,[(0,0),(.61,0),(.71,1),(.94,.24),(1.2,.09),(2,0)])
+            height-=7*recoil
+            lean-=2.4*recoil
+            angle-=7*recoil
         family=skill_families.get(name,name)
         if family=="skill_mage_sky_call":
             nod=-8*stroke
