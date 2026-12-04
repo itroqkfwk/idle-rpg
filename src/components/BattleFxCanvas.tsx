@@ -1,3 +1,4 @@
+import { createCombatFx, getCombatFxDesign, skillVisualTiming } from '../utils/combatChoreographyFx';
 import React, { useEffect, useRef } from 'react';
 import { SkillEffectType, CharacterClassId, EquipmentRarity, BossPatternType, BossPatternVfxEvent } from '../types/game';
 import { AmbientParticleType } from '../data/stages';
@@ -5,6 +6,8 @@ import { animationClock } from '../utils/animationClock';
 import { combatAnchorRegistry } from '../utils/combatAnchorRegistry';
 
 interface BattleFxCanvasProps {
+  castingSkillId?: string | null;
+  castStartedAt?: number;
   activeSkillVfx: { id: string; type: SkillEffectType } | null;
   isAwakeningCasting?: boolean;
   classId?: CharacterClassId;
@@ -669,6 +672,8 @@ function generateLightning(
 
 export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
   activeSkillVfx,
+  castingSkillId,
+  castStartedAt,
   isAwakeningCasting = false,
   classId = 'warrior',
   isPlayerAttacking = false,
@@ -740,6 +745,10 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
   } | null>(null);
 
   // 6-Stage Bespoke Skill Sequence Renderer (Cast -> Anticipation -> Release -> Travel -> Impact -> Recovery)
+  const authoredCast = useRef<{id:string;start:number;awakening:boolean} | null>(null);
+  if (castingSkillId && castStartedAt) {
+    authoredCast.current = {id:castingSkillId,start:castStartedAt,awakening:Boolean(isAwakeningCasting)};
+  }
   const skillSequencesRef = useRef<
     Array<{
       id: string;
@@ -929,6 +938,9 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
     if (!activeSkillVfx) return;
     if (activeVfxIdRef.current === activeSkillVfx.id) return;
     activeVfxIdRef.current = activeSkillVfx.id;
+    const cast = authoredCast.current;
+    if (cast && getCombatFxDesign(cast.id) &&
+      (activeSkillVfx.id === cast.id+'_'+cast.start || activeSkillVfx.id === 'awk_'+cast.id+'_'+cast.start)) return;
 
     const { heroX, heroY, staffTipX, staffTipY, bladeOriginX, bladeOriginY, monsterX, monsterY, groundY } = getAnchors();
     const type = activeSkillVfx.type;
@@ -1552,7 +1564,6 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
     if (atkClass === 'warrior') {
       if (comboStep === 1) {
         // ⚔️ Warrior Combo 1 (횡베기): Short wind-up blade glint -> Horizontal crescent slash synced with contactMs
-        const slashLaunchMs = Math.max(25, Math.round(contactMs * 0.62));
         setTimeout(() => {
           slashesRef.current.push({
             id: `w_basic1_${Date.now()}`,
@@ -1570,10 +1581,9 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
           });
           spawnShockwave(monsterX, monsterY, 44, 340, '#bae6fd', 0.85, 3.5);
           spawnDirectionalSparks(monsterX, monsterY, 16, '#38bdf8', Math.PI * 0.18, 1.0, 8.2, groundY);
-        }, slashLaunchMs);
+        }, contactMs);
       } else if (comboStep === 2) {
         // ⚔️ Warrior Combo 2 (올려베기): Counter-rotation dip -> Upward rising golden slash + afterimage echo synced with contactMs
-        const slashLaunchMs = Math.max(35, Math.round(contactMs * 0.65));
         setTimeout(() => {
           slashesRef.current.push({
             id: `w_basic2_${Date.now()}`,
@@ -1606,11 +1616,11 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
           });
           spawnShockwave(monsterX, monsterY - 4, 58, 370, '#fde047', 0.82, 4.5);
           spawnDirectionalSparks(monsterX, monsterY, 20, '#fbbf24', -Math.PI * 0.38, 1.2, 9.0, groundY);
-        }, slashLaunchMs);
+        }, contactMs);
       } else {
         // 💥 Warrior Combo 3 (지면 강타 & X자 피니시): Power charge -> Leap -> Ground slam + X-cross blade explosion + Ground shockwave + Dust/Debris
         const waveLaunchMs = Math.max(25, Math.round(contactMs * 0.38));
-        const slamImpactMs = Math.max(55, Math.round(contactMs * 0.72));
+        const slamImpactMs = contactMs;
         const flightSec = Math.max(0.05, (contactMs - waveLaunchMs) / 1000);
 
         // Power charge sparks at hero blade origin
@@ -1726,6 +1736,7 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
         spawnShockwave(staffTipX, staffTipY, 24, 240, '#38bdf8', 1.0, 3);
 
         setTimeout(() => {
+          const { staffTipX, staffTipY, monsterX, monsterY } = getAnchors();
           projectilesRef.current.push({
             id: `m_basic1_${Date.now()}`,
             type: 'mage_bolt',
@@ -1751,6 +1762,7 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
         spawnShockwave(staffTipX, staffTipY, 30, 260, '#c084fc', 1.0, 3.5);
 
         setTimeout(() => {
+          const { staffTipX, staffTipY, monsterX, monsterY } = getAnchors();
           [-22, 22].forEach((offset, idx) => {
             projectilesRef.current.push({
               id: `m_basic2_${Date.now()}_${idx}`,
@@ -1782,15 +1794,16 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
         spawnDirectionalSparks(staffTipX, staffTipY - 12, 10, '#e879f9', 0, Math.PI * 2, 4.5, groundY);
 
         setTimeout(() => {
+          const { staffTipX, staffTipY, monsterX, monsterY } = getAnchors();
           projectilesRef.current.push({
             id: `m_basic3_${Date.now()}`,
             type: 'arcane_nova',
             startX: staffTipX,
-            startY: staffTipY - 12,
+            startY: staffTipY,
             targetX: monsterX,
             targetY: monsterY,
             currentX: staffTipX,
-            currentY: staffTipY - 12,
+            currentY: staffTipY,
             progress: 0,
             speed: 0.10,
             flightDuration: flightSec,
@@ -2241,6 +2254,7 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
       });
     }
 
+    const choreography = createCombatFx();
     const render = (time: number) => {
       const dt = Math.max(0.001, Math.min(0.05, (time - lastTimeRef.current) / 1000));
       lastTimeRef.current = time;
@@ -3518,6 +3532,22 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
         ctx.restore();
       }
 
+      const cast = authoredCast.current;
+      const design = getCombatFxDesign(cast?.id);
+      if (cast && design) {
+        const elapsed = Date.now()-cast.start;
+        const timing = skillVisualTiming(cast.awakening);
+        if (elapsed<=timing.impact+330) {
+          const hero = combatAnchorRegistry.getHeroAnchors('main_battle');
+          const enemy = combatAnchorRegistry.getMonsterAnchors('main_battle');
+          if (hero && enemy) {
+            choreography.draw(ctx,{ key:cast.id+cast.start, design, elapsed, ...timing }, {
+              tip:hero.classId==='mage'?hero.staffTip:hero.weaponTip,
+              grip:hero.weaponGrip, target:enemy.bodyCenter, ground:enemy.groundContact,
+            },canvas.getBoundingClientRect());
+          }
+        }
+      }
     };
 
     const unsubscribe = animationClock.subscribe(2, render);

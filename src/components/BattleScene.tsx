@@ -1,3 +1,4 @@
+import { getCombatFxDesign } from '../utils/combatChoreographyFx';
 import React from 'react';
 import {
   CharacterStats,
@@ -66,6 +67,7 @@ interface BattleSceneProps {
   skillCooldowns?: Record<string, number>;
   activeSkillVfx?: { id: string; type: SkillEffectType } | null;
   castingSkillId?: string | null;
+  castStartedAt?: number;
   activeQuest?: Quest | null;
   onClaimQuest?: (questId: string) => void;
   classId?: CharacterClassId;
@@ -133,6 +135,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
   skillCooldowns,
   activeSkillVfx,
   castingSkillId,
+  castStartedAt,
   activeQuest,
   onClaimQuest,
   classId = 'warrior',
@@ -233,6 +236,8 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
       {/* 🔮 Lightweight HTML5 Canvas 2D Projectiles & Impact Bursts */}
       <BattleFxCanvas
         activeSkillVfx={activeSkillVfx ?? null}
+        castingSkillId={castingSkillId}
+        castStartedAt={castStartedAt}
         isAwakeningCasting={isAwakeningCasting}
         classId={classId}
         isPlayerAttacking={isPlayerAttacking}
@@ -419,7 +424,8 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
       />
 
       {/* ⚔️ Main Combat Arena Stage */}
-      <div className={`combat-arena-stage ${screenShake && screenShake !== 'none' ? `shake-${screenShake}` : ''}`}>
+      <div className={`combat-arena-stage ${screenShake && screenShake !== 'none' ? `shake-${screenShake}` : ''}`}
+        data-cast-shake={castingSkillId ? getCombatFxDesign(castingSkillId)?.shape : undefined}>
         {/* Left Side: Adventurer Hero & Companion Pet */}
         <div className="combatant-slot hero-slot">
           <PlayerCharacter
@@ -437,6 +443,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
             promotion={promotion}
             isCasting={isCasting}
             castingSkillId={castingSkillId}
+            castStartedAt={castStartedAt}
             castingSkillType={castingSkillType}
             isAwakeningCasting={isAwakeningCasting}
             basicComboStep={basicComboStep}
@@ -829,6 +836,23 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
 
         .shake-boss {
           animation: scopedShakeBoss 0.22s ease-out;
+        }
+
+        @keyframes castDirectionalImpact {
+          28% { transform: translate(var(--cast-shake-x), var(--cast-shake-y)); }
+          58% { transform: translate(calc(var(--cast-shake-x) * -0.32), calc(var(--cast-shake-y) * -0.28)); }
+          100% { transform: translate(0, 0); }
+        }
+        .combat-arena-stage.shake-crit[data-cast-shake],
+        .combat-arena-stage.shake-boss[data-cast-shake] {
+          --cast-shake-x: 2px;
+          --cast-shake-y: 0.6px;
+          animation: castDirectionalImpact 0.15s ease-out;
+        }
+        .combat-arena-stage.shake-crit:is([data-cast-shake="fissure"],[data-cast-shake="pillar"],[data-cast-shake="thunder"]),
+        .combat-arena-stage.shake-boss:is([data-cast-shake="rupture"],[data-cast-shake="rain"],[data-cast-shake="swords"]) {
+          --cast-shake-x: 0.8px;
+          --cast-shake-y: 3px;
         }
 
         /* Ground Vignette & Contrast Control */

@@ -1,3 +1,4 @@
+import { skillVisualTiming } from '../utils/combatChoreographyFx';
 import { resolveHeroClipId } from '../data/heroAnimationClips';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { HeroSkeletalRig } from '../components/HeroSkeletalRig';
@@ -54,6 +55,7 @@ const mageRest: typeof warriorRest = {
 };
 
 export function Warrior(props: WarriorProps) {
+  const scene = lab || props.previewElapsed ? 'skill_preview' : 'main_battle';
   const rest = props.classId === 'mage' ? mageRest : warriorRest;
   const options = useContext(Controls),
     latest = useRef({
@@ -119,7 +121,7 @@ export function Warrior(props: WarriorProps) {
   activeRef.current = active;
   useEffect(() => {
     const el = slot.current!,
-      wrapper = el.closest('.hero-sprite-wrapper')! as HTMLElement;
+      wrapper = el.closest('.hero-sprite-wrapper') as HTMLElement | null;
     let prev = performance.now(),
       elapsed = 0,
       lastKey = '',
@@ -127,7 +129,8 @@ export function Warrior(props: WarriorProps) {
       wasRig = false,
       lastDraw = '',
       lastMode = '',
-      hitStopElapsed = 0;
+      attackStop = 0;
+    let previousStop = false;
     let animations: Animation[] = [];
     const basis = Array.from(el.querySelectorAll('i'));
     const visibility = () => {
@@ -135,7 +138,7 @@ export function Warrior(props: WarriorProps) {
     };
     document.addEventListener('visibilitychange', visibility);
     const ctx = overlay.current!.getContext('2d')!;
-    const stop = animationClock.subscribe(5, now => {
+    const stop = animationClock.subscribe(1, now => {
       const {
         props: s,
         options: o
@@ -149,7 +152,7 @@ export function Warrior(props: WarriorProps) {
           ? authoredSkill
           : resolveHeroClipId(s.classId, s.state, s.castingSkillType, s.isAwakeningCasting)
         : s.state;
-      const key = [clipKey, s.state.startsWith('Attack') ? s.eventId : '', o.replay].join('/');
+      const key = [clipKey, s.state.startsWith('Attack') ? s.eventId : '', s.castStartedAt, s.replayToken, o.replay].join('/');
       const changed = key !== lastKey,
         dt = Math.max(0, now - prev);
       prev = now;
@@ -157,13 +160,21 @@ export function Warrior(props: WarriorProps) {
         transition = wasRig && active && lastKey && !lab ? 55 : 0;
         if (transition && eng) eng.from.set(eng.pose);
         elapsed = 0;
-        hitStopElapsed = 0;
+        attackStop = 0;
+        previousStop = false;
         lastKey = key;
       } else if (o.playing && !s.hitStop && document.visibilityState === 'visible') elapsed += dt * o.speed;
+      if (isSkill && s.castStartedAt) elapsed = Math.max(0,Date.now() - s.castStartedAt);
+      if (isSkill && s.previewElapsed) elapsed = s.previewElapsed.current;
       if (!lab && s.state.startsWith('Attack') && s.eventId) {
         const stamp = /^ba_([0-9]+)_[123]$/.exec(s.eventId);
-        if (stamp) elapsed = Math.max(0, Date.now() - Number(stamp[1]));
+        if (stamp) {
+          const wall = Math.max(0, Date.now() - Number(stamp[1]));
+          if (s.hitStop && !previousStop && s.contact && wall >= s.contact - 20) attackStop = s.contact;
+          elapsed = s.hitStop && attackStop ? attackStop : wall;
+        }
       }
+      previousStop = Boolean(s.hitStop);
       const pixel = el.getBoundingClientRect();
       probe.frames++;
       probe.clock = now;
@@ -171,7 +182,7 @@ export function Warrior(props: WarriorProps) {
       probe.mode = active ? 'rig' : 'png';
       probe.drawMs = 0;
       probe.time = elapsed;
-      if (lab) {
+      if (lab && wrapper) {
         if (changed || lastMode !== probe.mode) animations = wrapper.getAnimations({
           subtree: true
         });
@@ -182,23 +193,19 @@ export function Warrior(props: WarriorProps) {
       }
       lastMode = probe.mode;
       wasRig = active;
-      const scene = lab ? 'skill_preview' : 'main_battle';
       let pts = combatAnchorRegistry.getHeroAnchors(scene);
       const overlayCanvas = overlay.current!;
       if (active && eng) {
         const start = performance.now(),
           clip = eng.data.rig.clips[clipKey];
-        // Skills hold the authored contact pose during hitstop, then finish
-        // their recovery within the existing combat action window.
-        if (isSkill && s.hitStop && elapsed > clip.events.contactMs - 60) {
-          elapsed = Math.max(elapsed, clip.events.contactMs);
-          hitStopElapsed += dt;
-        }
         const contact = clip.events.contactMs;
-        const remaining = clip.durationMs - contact;
-        const time = isSkill && elapsed > contact
-          ? Math.min(clip.durationMs, contact + (elapsed - contact) * remaining / Math.max(1, remaining - hitStopElapsed))
-          : clipTime(clip, elapsed, s.duration, s.contact);
+        const timing = skillVisualTiming(Boolean(s.isAwakeningCasting));
+        let time = clipTime(clip, elapsed, s.duration, s.contact);
+        if (isSkill && (s.castStartedAt || s.previewElapsed) && elapsed > contact) {
+          const resume = contact + timing.hitStop;
+          time = contact + Math.max(0, elapsed-resume)*(clip.durationMs-contact)/Math.max(1,timing.end-resume);
+          time = Math.min(clip.durationMs,time);
+        }
         const face = sample(eng.data, clip, time, eng.pose);
         if (transition && elapsed < transition) {
           const u = elapsed / transition,
@@ -292,10 +299,10 @@ export function Warrior(props: WarriorProps) {
       stop();
       document.removeEventListener('visibilitychange', visibility);
     };
-  }, []);
-  useEffect(() => () => combatAnchorRegistry.clearHeroAnchors(lab ? 'skill_preview' : 'main_battle'), []);
+  }, [scene, rest]);
+  useEffect(() => () => combatAnchorRegistry.clearHeroAnchors(scene), [scene]);
   return <div className="hero-skeletal-stage hero-original-art-stage local-slot" data-rig-class={props.classId} data-facing={wantsRig && !error ? 'enemy' : undefined} data-active={active ? 'rig' : 'png'}>
-    {!active && <HeroSkeletalRig fallbackSrc={wantsRig && !error ? './'+props.classId+'-lab/battle-guard.png' : undefined} castingSkillType={props.castingSkillType} isAwakeningCasting={props.isAwakeningCasting} pngOnly classId={props.classId} animState={props.state} attackDurationMs={props.duration} isHitStop={props.hitStop} isMainBattleHero={!lab} sceneContext={lab ? 'skill_preview' : 'main_battle'} paused={!options.playing} replayToken={options.replay} />}
+    {!active && <HeroSkeletalRig fallbackSrc={wantsRig && !error ? './'+props.classId+'-lab/battle-guard.png' : undefined} castingSkillType={props.castingSkillType} isAwakeningCasting={props.isAwakeningCasting} pngOnly classId={props.classId} animState={props.state} attackDurationMs={props.duration} isHitStop={props.hitStop} isMainBattleHero={scene === 'main_battle'} sceneContext={scene} paused={!options.playing} replayToken={props.replayToken ?? options.replay} />}
     <div className="local-square" ref={slot}>
       <i /><i style={{
         left: '100%'

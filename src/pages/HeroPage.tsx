@@ -96,7 +96,8 @@ export const HeroPage: React.FC<HeroPageProps> = ({
 
   // Filter skills strictly to active class and non-awakening for regular 4 slots
   const classSkills = skills.filter((s) => s.classId === classId && !s.isAwakening);
-  const awakeningSkill = skills.find((s) => s.classId === classId && s.isAwakening);
+  const awakenings = skills.filter((s) => s.classId === classId && s.isAwakening);
+  const awakeningSkill = awakenings[0];
 
   const getAtkCost = (level: number) => Math.floor(25 * Math.pow(1.12, level - 1));
   const getHpCost = (level: number) => Math.floor(20 * Math.pow(1.10, level - 1));
@@ -839,13 +840,13 @@ export const HeroPage: React.FC<HeroPageProps> = ({
               {/* Owned Class Skills List */}
               <div className="skills-collection-header">
                 <span className="collection-title">
-                  {currentClassConfig.name} 스킬 도감 & 보관함 ({classSkills.length + (awakeningSkill ? 1 : 0)})
+                  {currentClassConfig.name} 스킬 도감 & 보관함 ({classSkills.length + awakenings.length})
                 </span>
                 <span className="collection-hint">카드를 눌러 상세 모션·연출 및 장착 슬롯을 설정하세요</span>
               </div>
 
               <div className="skills-collection-list">
-                {[...classSkills, ...(awakeningSkill ? [awakeningSkill] : [])].map((skill) => {
+                {[...classSkills, ...awakenings].map((skill) => {
                   const isEquippedInSlot = equippedSkillIds.indexOf(skill.id);
                   const isEquipped = isEquippedInSlot !== -1;
                   const reqPieces = skill.piecesRequired || getSkillPiecesRequired(skill);
@@ -853,7 +854,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                   const ownedStats = calculateSkillOwnedStats(skill);
                   const elemMeta = getSkillElementMeta(skill.effectType);
                   const rConf = RARITY_CONFIGS[skill.rarity] || RARITY_CONFIGS.common;
-                  const totalMultPct = Math.round(skill.baseDamageMult * (skill.hits || 1) * 100);
+                  const totalMultPct = Math.round((skill.baseDamageMult + (skill.level - 1) * skill.damageMultPerLevel) * 100);
 
                   return (
                     <div
@@ -894,7 +895,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                           </div>
                           <div className="skill-desc-txt">{skill.description}</div>
                           <div className="skill-combat-spec-row">
-                            <span>타격: <strong>{skill.hits || 1}연타</strong> (총 <strong>{totalMultPct}%</strong> 피해)</span>
+                            <span>시전당 피해 배율 <strong>{totalMultPct}%</strong></span>
                             <span className="skill-detail-open-hint">상세 보기 →</span>
                           </div>
 
@@ -1509,8 +1510,6 @@ export const HeroPage: React.FC<HeroPageProps> = ({
           const curMultPct = Math.round(inspectSkill.baseDamageMult * 100);
           const nextMultPct = Math.round((inspectSkill.baseDamageMult + inspectSkill.damageMultPerLevel) * 100);
           const hits = inspectSkill.hits || 1;
-          const curTotalPct = curMultPct * hits;
-          const nextTotalPct = nextMultPct * hits;
           const ownedStats = calculateSkillOwnedStats(inspectSkill);
           const equippedSlotIdx = equippedSkillIds.indexOf(inspectSkill.id);
 
@@ -1559,50 +1558,30 @@ export const HeroPage: React.FC<HeroPageProps> = ({
               {/* Live Isolated Visual Skill Motion + Canvas 2D VFX Preview Stage */}
               <SkillPreviewStage skill={inspectSkill} />
 
-              {/* Combat Motion & VFX Structure Details */}
-              <div
-                style={{
-                  background: 'rgba(2, 6, 23, 0.72)',
-                  border: `1px solid ${elemMeta.border}`,
-                  borderRadius: '12px',
-                  padding: '9px 11px',
-                  marginBottom: '10px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '4px',
-                }}
-              >
-                <div style={{ fontSize: '10px', fontWeight: 900, color: elemMeta.color }}>
-                  전투 시전 모션 · Canvas 2D 연출 구조
-                </div>
-                <div style={{ fontSize: '11px', fontWeight: 800, color: '#f8fafc' }}>
-                  {elemMeta.castMotionLabel}
-                </div>
-                <div style={{ fontSize: '10px', color: '#94a3b8', lineHeight: 1.35 }}>
-                  {elemMeta.vfxSummary}
-                </div>
-              </div>
-
               {/* Current vs Next Level Comparison */}
               <div className="breakdown-sources-list" style={{ marginBottom: '10px' }}>
                 <div className="source-row">
-                  <span className="source-name">공격 타수 / 쿨타임</span>
+                  <span className="source-name">발동 조건</span>
                   <strong className="source-val text-white">
-                    {hits}연타 · {inspectSkill.isAwakening ? '각성 게이지 100%' : `${inspectSkill.cooldown}초`}
+                    {inspectSkill.isAwakening ? '각성 게이지 100%' : `${inspectSkill.cooldown}초`}
                   </strong>
                 </div>
                 <div className="source-row">
-                  <span className="source-name">1타당 피해 배율 (Lv.{inspectSkill.level} → Lv.{inspectSkill.level + 1})</span>
+                  <span className="source-name">시전당 피해 배율 (Lv.{inspectSkill.level} → Lv.{inspectSkill.level + 1})</span>
                   <strong className="source-val text-yellow">
                     {curMultPct}% → <span className="text-green">{nextMultPct}%</span>
                   </strong>
                 </div>
-                <div className="source-row">
-                  <span className="source-name">총합 피해 배율 ({hits}타 합산)</span>
-                  <strong className="source-val text-yellow">
-                    {curTotalPct}% → <span className="text-green">{nextTotalPct}%</span>
-                  </strong>
-                </div>
+                {inspectSkill.mechanics?.some(effect => ['burn','freeze','shock','def_shred','stun'].includes(effect)) && (
+                  <div className="source-row">
+                    <span className="source-name">상태 이상</span>
+                    <strong className="source-val text-white">
+                      {inspectSkill.mechanics.map(effect => ({
+                        burn: '화상', freeze: '빙결', shock: '감전', def_shred: '방어력 감소', stun: '기절',
+                      } as Partial<Record<string,string>>)[effect]).filter(Boolean).join(' · ')}
+                    </strong>
+                  </div>
+                )}
                 <div className="source-row">
                   <span className="source-name">계정 상시 보유 효과</span>
                   <strong className="source-val text-blue">

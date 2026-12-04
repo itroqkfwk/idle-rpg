@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Play, Pause, RotateCcw } from 'lucide-react';
 import { Monster, Skill } from '../types/game';
-import { HeroSkeletalRig, HeroClientAttachments } from './HeroSkeletalRig';
+import { Warrior, Controls, defaults } from '../localWarrior/Warrior';
+import { createCombatFx, getCombatFxDesign, skillVisualTiming } from '../utils/combatChoreographyFx';
 import { MonsterSkeletalRig } from './MonsterSkeletalRig';
-import { HERO_CLIP_CATALOG, HeroRigState, resolveHeroClipId } from '../data/heroAnimationClips';
+import { HeroRigState } from '../data/heroAnimationClips';
 import { getSkillElementMeta } from './RpgIcons';
 import { animationClock } from '../utils/animationClock';
 import { combatAnchorRegistry } from '../utils/combatAnchorRegistry';
@@ -23,7 +24,7 @@ export const SkillPreviewStage: React.FC<SkillPreviewStageProps> = ({ skill }) =
   const stageRef = useRef<HTMLDivElement | null>(null);
   const vfxCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const enemyTargetRef = useRef<HTMLDivElement | null>(null);
-  const heroAttachRef = useRef<HeroClientAttachments | null>(null);
+  const previewElapsed = useRef(0);
   const stageRectRef = useRef<{ left: number; top: number; width: number; height: number } | null>(null);
 
   const [isPlaying, setIsPlaying] = useState(true);
@@ -32,13 +33,6 @@ export const SkillPreviewStage: React.FC<SkillPreviewStageProps> = ({ skill }) =
   const [phaseLabel, setPhaseLabel] = useState('시전 준비');
   const [enemyHitActive, setEnemyHitActive] = useState(false);
 
-  const clipId = resolveHeroClipId(
-    skill.classId,
-    'SkillCast',
-    skill.effectType,
-    Boolean(skill.isAwakening)
-  );
-  const clipMeta = HERO_CLIP_CATALOG[clipId];
   const elemMeta = getSkillElementMeta(skill.effectType);
 
   const isPlayingRef = useRef(isPlaying);
@@ -88,9 +82,12 @@ export const SkillPreviewStage: React.FC<SkillPreviewStageProps> = ({ skill }) =
     window.addEventListener('resize', updateStageRect, { passive: true });
 
     const CYCLE_MS = skill.isAwakening ? 1650 : 1280;
-    const CAST_ACTIVE_MS = clipMeta.durationMs;
-    const RELEASE_MS = CAST_ACTIVE_MS * clipMeta.releaseTime;
-    const CONTACT_MS = CAST_ACTIVE_MS * (clipMeta.contactTime + 0.14);
+    const timing = skillVisualTiming(Boolean(skill.isAwakening));
+    const CAST_ACTIVE_MS = timing.end;
+    const RELEASE_MS = timing.release;
+    const CONTACT_MS = timing.impact;
+    const choreography = createCombatFx();
+    const design = getCombatFxDesign(skill.id);
 
     let elapsedMs = 0;
     let lastTime = performance.now();
@@ -110,6 +107,7 @@ export const SkillPreviewStage: React.FC<SkillPreviewStageProps> = ({ skill }) =
         elapsedMs = (elapsedMs + dtMs) % CYCLE_MS;
       }
 
+      previewElapsed.current = elapsedMs;
       if (!stageRectRef.current) updateStageRect();
       const stageRect = stageRectRef.current;
       const targetW = canvas.width || 360;
@@ -136,12 +134,12 @@ export const SkillPreviewStage: React.FC<SkillPreviewStageProps> = ({ skill }) =
 
       const phaseStr =
         elapsedMs < RELEASE_MS
-          ? '1·2단계: 기 모으기 / 시전 준비'
+          ? '시전 준비'
           : elapsedMs < CONTACT_MS
-          ? '3·4단계: 무기 발사 / 검격 궤적'
+          ? '발동'
           : elapsedMs < CAST_ACTIVE_MS
-          ? '5단계: 목표 명중 / 폭발'
-          : '6단계: 자세 복귀';
+          ? '명중'
+          : '복귀';
       if (phaseStr !== lastPhaseText) {
         lastPhaseText = phaseStr;
         setPhaseLabel(phaseStr);
@@ -150,7 +148,7 @@ export const SkillPreviewStage: React.FC<SkillPreviewStageProps> = ({ skill }) =
       // Read live origin exclusively from isolated 'skill_preview' scene context!
       let originX = targetW * 0.34;
       let originY = targetH * 0.56;
-      const att = combatAnchorRegistry.getHeroAnchors('skill_preview') ?? heroAttachRef.current;
+      const att = combatAnchorRegistry.getHeroAnchors('skill_preview');
       if (att && stageRect && stageRect.width > 0) {
         const src = skill.classId === 'mage' ? att.staffTip : att.weaponTip;
         originX = src.x - stageRect.left;
@@ -167,6 +165,13 @@ export const SkillPreviewStage: React.FC<SkillPreviewStageProps> = ({ skill }) =
         groundY = monAtt.groundContact.y - stageRect.top;
       }
 
+      if (design && stageRect && att && monAtt) {
+        choreography.draw(ctx,{key:skill.id,design,elapsed:elapsedMs,...timing},{
+          tip:skill.classId==='mage'?att.staffTip:att.weaponTip,grip:att.weaponGrip,
+          target:monAtt.bodyCenter,ground:monAtt.groundContact,
+        },stageRect);
+        return;
+      }
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
 
@@ -300,7 +305,7 @@ export const SkillPreviewStage: React.FC<SkillPreviewStageProps> = ({ skill }) =
       combatAnchorRegistry.clearHeroAnchors('skill_preview');
       combatAnchorRegistry.clearMonsterAnchors('skill_preview');
     };
-  }, [skill.id, skill.classId, skill.effectType, skill.isAwakening, replayCount, clipMeta, elemMeta.color, isPassiveOnly]);
+  }, [skill.id, skill.classId, skill.effectType, skill.isAwakening, replayCount, elemMeta.color, isPassiveOnly]);
 
   return (
     <div className="skill-preview-container" data-testid="skill-preview-stage">
@@ -313,25 +318,16 @@ export const SkillPreviewStage: React.FC<SkillPreviewStageProps> = ({ skill }) =
         <div className="skill-preview-ground-line" />
         <div className="skill-preview-badge-top">
           <span style={{ color: elemMeta.color, fontWeight: 900 }}>{phaseLabel}</span>
-          <span className="preview-isolated-tag">미리보기 (실제 전투 무관)</span>
         </div>
 
         {/* Preview Hero Original Art / Rig (Isolated 'skill_preview' scene context) */}
-        <div className={`skill-preview-hero-slot ${animState === 'SkillCast' && isPlaying ? 'preview-hero-casting' : ''}`}>
-          <HeroSkeletalRig
-            classId={skill.classId}
-            animState={animState}
-            castingSkillType={skill.effectType}
-            isAwakeningCasting={Boolean(skill.isAwakening)}
-            isMainBattleHero={false}
-            sceneContext="skill_preview"
-            renderMode="original_art"
-            paused={!isPlaying}
-            replayToken={replayCount}
-            onAttachmentsUpdate={(pts) => {
-              heroAttachRef.current = pts;
-            }}
-          />
+        <div className="skill-preview-hero-slot">
+          <Controls.Provider value={{...defaults,playing:isPlaying}}>
+            <Warrior key={skill.id} classId={skill.classId} state={animState}
+              castingSkillId={skill.id} castingSkillType={skill.effectType}
+              isAwakeningCasting={Boolean(skill.isAwakening)}
+              previewElapsed={previewElapsed} replayToken={replayCount}/>
+          </Controls.Provider>
         </div>
 
         {/* Isolated Practice Target Monster (Original Art Mode) */}

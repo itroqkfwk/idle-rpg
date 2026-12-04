@@ -3690,6 +3690,7 @@ export const App: React.FC = () => {
           skillCooldowns={skillCooldowns}
           activeSkillVfx={activeSkillVfx}
           castingSkillId={castingSkillId}
+          castStartedAt={isCasting ? lastSkillCastTimeRef.current : undefined}
           activeQuest={activeQuest}
           onClaimQuest={handleClaimQuest}
           classId={classId}

@@ -6,3 +6,5 @@
 
 .hero-sprite-wrapper:has(.local-slot[data-facing="enemy"][data-rig-class="mage"]) .hero-afterimage-ghost {content:url("/mage-lab/battle-guard.png")}
 .hero-sprite-wrapper:has(.local-slot[data-active="rig"][data-rig-class="mage"]) .mage-arcane-focus-layer {display:none}
+
+.skill-preview-hero-slot .local-square {width:90.625%;left:4.6875%}

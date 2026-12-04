@@ -1,3 +1,4 @@
+import { getCombatFxDesign } from '../utils/combatChoreographyFx';
 import { WarriorTestContext } from '../localWarrior/context';
 import React, { useState, useEffect } from 'react';
 import { CharacterStats, Equipment, DamageNumberData, CharacterClassId, PromotionId, SkillEffectType } from '../types/game';
@@ -24,6 +25,7 @@ interface PlayerCharacterProps {
   promotion?: PromotionId;
   isCasting?: boolean;
   castingSkillId?: string | null;
+  castStartedAt?: number;
   castingSkillType?: SkillEffectType | null;
   isAwakeningCasting?: boolean;
   basicComboStep?: 1 | 2 | 3;
@@ -44,6 +46,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
   promotion = 'none',
   isCasting = false,
   castingSkillId,
+  castStartedAt,
   castingSkillType = null,
   isAwakeningCasting = false,
   basicComboStep = 1,
@@ -60,6 +63,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
 
   const LocalWarrior = React.useContext(WarriorTestContext);
   const isMage = classId === 'mage';
+  const hasAuthoredFx = Boolean(isCasting && getCombatFxDesign(castingSkillId));
   const isPromotedActive = promotion !== 'none' && stats.level >= 30;
   const isSwordMaster = isPromotedActive && promotion === 'sword_master';
   const isArchmage = isPromotedActive && promotion === 'archmage';
@@ -305,7 +309,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
         )}
 
         {/* Original 2D Anime Illustration (Default original_art mode) */}
-        {LocalWarrior ? <LocalWarrior key={classId} classId={classId} castingSkillId={castingSkillId} castingSkillType={castingSkillType} isAwakeningCasting={isAwakeningCasting} state={heroAnimState} duration={attackDurationMs} contact={attackContactMs} eventId={attackEventId} hitStop={isHitStop} /> : <HeroSkeletalRig
+        {LocalWarrior ? <LocalWarrior key={classId} classId={classId} castingSkillId={castingSkillId} castStartedAt={castStartedAt} castingSkillType={castingSkillType} isAwakeningCasting={isAwakeningCasting} state={heroAnimState} duration={attackDurationMs} contact={attackContactMs} eventId={attackEventId} hitStop={isHitStop} /> : <HeroSkeletalRig
           classId={classId}
           animState={heroAnimState}
           castingSkillType={castingSkillType}
@@ -319,7 +323,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
         />}
 
         {/* Warrior Weapon Swing Blade Arc Glint */}
-        {!isMage && (isAttacking || isCasting) && (
+        {!hasAuthoredFx && !isMage && (isAttacking || isCasting) && (
           <div
             className={`warrior-blade-swing-arc swing-step-${isCasting ? 3 : basicComboStep}`}
             aria-hidden="true"
@@ -327,7 +331,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
         )}
 
         {/* Mage Staff Tip Rotating Arcane Sigil on Attack/Cast */}
-        {isMage && (isAttacking || isCasting) && (
+        {!hasAuthoredFx && isMage && (isAttacking || isCasting) && (
           <div className="mage-staff-cast-sigil" aria-hidden="true" />
         )}
 
@@ -337,12 +341,12 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
         )}
 
         {/* Dash & Landing Ground Dust Puff */}
-        {(isAttacking || isCasting) && !isMage && (
+        {!hasAuthoredFx && (isAttacking || isCasting) && !isMage && (
           <div className={`hero-dash-dust ${basicComboStep === 3 ? 'dust-heavy-slam' : ''}`} />
         )}
 
         {/* Casting Magic Circle underneath Hero during Skill Cast */}
-        {isCasting && (
+        {isCasting && !hasAuthoredFx && (
           <div className={`hero-cast-magic-circle ${isMage ? 'mage-cast-circle' : 'warrior-cast-circle'}`} />
         )}
 

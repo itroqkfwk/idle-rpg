@@ -4,6 +4,9 @@ export interface WarriorProps {
   classId: import('../types/game').CharacterClassId;
   state: HeroRigState;
   castingSkillId?: string | null;
+  castStartedAt?: number;
+  previewElapsed?: { current: number };
+  replayToken?: number;
   castingSkillType?: import('../types/game').SkillEffectType | null;
   isAwakeningCasting?: boolean;
   duration?: number;
