@@ -212,7 +212,8 @@ export function Warrior(props: WarriorProps) {
             weight = 1 - u * u * (3 - 2 * u);
           for (let i = 0; i < eng.pose.length; i++) eng.pose[i] += (eng.from[i] - eng.pose[i]) * weight;
         }
-        const size = Math.ceil(pixel.width * extent / 1024 * Math.min(devicePixelRatio, 2));
+        const dprLimit = window.innerWidth <= 380 ? 1.35 : 2;
+        const size = Math.ceil(pixel.width * extent / 1024 * Math.min(devicePixelRatio, dprLimit));
         const sig = key + '/' + time + '/' + size;
         if (size && (lastDraw !== sig || changed)) {
           eng.painter.draw(eng.pose, face, size);
