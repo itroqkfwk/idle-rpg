@@ -43,7 +43,8 @@ export const skillVisualTiming = (awakening: boolean) =>
   awakening ? { release: 240, impact: 480, end: 820, hitStop: 130 } : { release: 160, impact: 260, end: 480, hitStop: 70 };
 
 type Context = CanvasRenderingContext2D;
-type Points = { grip: ClientPoint; tip: ClientPoint; target: ClientPoint; ground: ClientPoint };
+type Points = { grip: ClientPoint; tip: ClientPoint; target: ClientPoint; ground: ClientPoint; head?: ClientPoint };
+type Viewport = { left: number; top: number; width: number; height: number; compact?: boolean; hudBottom?: number };
 type Cast = { key: string; design: Design; elapsed: number; release: number; impact: number };
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const lerp = (a: number, b: number, t: number) => a + (b-a)*t;
@@ -71,11 +72,15 @@ function taperedStroke(ctx: Context, points: ClientPoint[], width: number, color
   ctx.closePath();
   ctx.fill();
 }
+let crescentPath: Path2D | undefined;
 function crescent(ctx: Context, x: number,y: number, size: number, color: string) {
-  const p=Array.from({length:11},(_,i)=>{
-    const t=i/10;return {x:x+Math.sin(t*Math.PI)*size*.44,y:y+(t-.5)*size};
-  });
-  taperedStroke(ctx,p,size*.16,color);
+  crescentPath ??= new Path2D('M0 -.5 C.58 -.36 .69 .34 0 .5 C.24 .28 .32 -.22 0 -.5 Z');
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(size,size);
+  ctx.fillStyle=color;
+  ctx.fill(crescentPath);
+  ctx.restore();
 }
 function diamond(ctx: Context,x:number,y:number,r:number,color:string) {
   ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x,y-r*.62);
@@ -242,6 +247,32 @@ function drawSpecial(ctx: Context, design:Design, stage:CastStage, grip:ClientPo
   return true;
 }
 
+const layeringShapes = new Set<Design['shape']>([
+  'cross', 'fissure', 'rain', 'swords', 'frost', 'pillar', 'rupture', 'eclipse', 'well', 'thunder',
+]);
+
+function protectEnemy(ctx: Context, target: ClientPoint, ground: ClientPoint, head: ClientPoint | undefined, view: Viewport) {
+  const height = Math.max(28, ground.y - (head?.y ?? target.y - 21));
+  const rx = Math.min(38, Math.max(13, height * .35));
+  const ry = Math.min(52, Math.max(22, height * .54));
+  ctx.beginPath();
+  ctx.rect(0, 0, view.width, view.height);
+  ctx.ellipse(target.x, Math.min(target.y, ground.y - ry * .68), rx, ry, 0, 0, Math.PI * 2);
+  ctx.clip('evenodd');
+}
+
+function drawContact(ctx: Context, center: ClientPoint, origin: ClientPoint, age: number, color: string, core: string) {
+  if (age < 0 || age >= 78) return;
+  ctx.globalAlpha = (1 - age / 78) * .9;
+  rotated(ctx, center, Math.atan2(center.y - origin.y, center.x - origin.x), () => {
+    diamond(ctx, 0, 0, 3.2, core);
+    const reach = 5 + age * .16;
+    for (let i = -1; i <= 1; i++) {
+      taperedStroke(ctx, [{x:3,y:i}, {x:reach*.57,y:i*reach*.32}, {x:reach,y:i*reach*.65}], .85, color);
+    }
+  });
+}
+
 // One bounded effect per caster and canvas. Samples stay in client coordinates
 // so a scroll or resize never migrates the trail to a different actor.
 export function createCombatFx() {
@@ -251,7 +282,7 @@ export function createCombatFx() {
   let hit: Points | undefined;
   let lastSample=-1;
   return {
-    draw(ctx:Context, cast:Cast|null, points:Points|null, rect:{left:number;top:number}) {
+    draw(ctx:Context, cast:Cast|null, points:Points|null, rect:Viewport) {
       if (!cast || !points) {key='';return;}
       const { design, elapsed, release, impact }=cast;
       if (elapsed>impact+330) return;
@@ -264,15 +295,33 @@ export function createCombatFx() {
       const { shape,color,core }=design;
       ctx.save();
       ctx.globalCompositeOperation='lighter';
+      if (rect.compact) {
+        const top = Math.max(0, (rect.hudBottom ?? rect.top) - rect.top);
+        ctx.beginPath();
+        ctx.rect(0, top, rect.width, Math.max(0, Math.min(rect.height, ground.y + 32) - top));
+        ctx.clip();
+      }
       if(elapsed>=release) origin ??= {...points.tip};
       if(elapsed>=impact) hit ??= points;
+      const protectedImpact = Boolean(rect.compact && (elapsed >= impact || layeringShapes.has(shape)));
+      if (protectedImpact) {
+        ctx.save();
+        protectEnemy(ctx, target, ground, points.head && local(points.head), rect);
+      }
+      const finish = () => {
+        if (protectedImpact) ctx.restore();
+        if (rect.compact && shape !== 'ward' && shape !== 'aura') {
+          drawContact(ctx, local(hit?.target ?? points.target), local(origin ?? points.tip), elapsed-impact, color, core);
+        }
+        ctx.restore();
+        lastSample = elapsed;
+      };
       const special=drawSpecial(ctx,design,{
         t:clamp((elapsed-impact)/330), travel:clamp((elapsed-release)/(impact-release)),
         age:elapsed,ready:clamp(elapsed/release),preparing:elapsed<release,landed:elapsed>=impact,
       },grip,tip,local(origin??points.tip),local(hit?.target??points.target),local(hit?.ground??points.ground));
       if(special){
-        ctx.restore();
-        lastSample=elapsed;
+        finish();
         return;
       }
       if (elapsed<release) {
@@ -351,8 +400,7 @@ export function createCombatFx() {
           if (shape==='fire' && t<.42) fire(ctx,center.x,center.y,elapsed,color,core);
         }
       }
-      ctx.restore();
-      lastSample=elapsed;
+      finish();
     }
   };
 }

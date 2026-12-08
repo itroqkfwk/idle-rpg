@@ -209,6 +209,12 @@ def pose(name,t):
             lean=-5*stroke
         elif family=="skill_mage_awakening":
             nod=-7*curve(phase,[(0,0),(.55,1),(1,-.35),(2,0)])
+        if name=="skill_mage_cast_thunder_strike":
+            conduct=curve(phase,[(0,0),(.35,.62),(.64,1),(1,.9),(1.42,.65),(2,0)])
+            angle+=13*conduct
+            reach+=22*conduct
+            shoulder-=11*conduct
+            forearm+=27*conduct
         lag=curve(phase,[(0,0),(.68,1.5),(1.23,-4),(2,0)])
     elif name in ["Idle","Run"]:
         move=name=="Run"

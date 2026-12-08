@@ -137,6 +137,16 @@ export function Warrior(props: WarriorProps) {
       prev = performance.now();
     };
     document.addEventListener('visibilitychange', visibility);
+    const arena = el.closest('.combat-arena-stage');
+    let pixel: DOMRect | undefined;
+    let measuredAt = -Infinity;
+    let wasShaking = false;
+    const invalidate = () => { pixel = undefined; };
+    const observer = new ResizeObserver(invalidate);
+    observer.observe(el);
+    if (arena) observer.observe(arena);
+    window.addEventListener('resize', invalidate);
+    window.addEventListener('scroll', invalidate, { capture: true, passive: true });
     const ctx = overlay.current!.getContext('2d')!;
     const stop = animationClock.subscribe(1, now => {
       const {
@@ -175,7 +185,13 @@ export function Warrior(props: WarriorProps) {
         }
       }
       previousStop = Boolean(s.hitStop);
-      const pixel = el.getBoundingClientRect();
+      const shaking = Boolean(arena?.matches('.shake-normal, .shake-crit, .shake-boss'));
+      if (!pixel || active !== wasRig || shaking || wasShaking || !arena || now - measuredAt >= 64) {
+        pixel = el.getBoundingClientRect();
+        measuredAt = now;
+      }
+      wasShaking = shaking;
+      const bounds = pixel;
       probe.frames++;
       probe.clock = now;
       probe.state = s.state;
@@ -225,8 +241,8 @@ export function Warrior(props: WarriorProps) {
           offset = 2 * (rig.uv.length + 2 * rig.bones.length);
         const anchors = {} as Pick<HeroSceneAttachments, typeof rig.anchors[number]>;
         rig.anchors.forEach((name, i) => anchors[name] = {
-          x: pixel.left + eng.pose[offset + 2 * i] * pixel.width / 1024,
-          y: pixel.top + eng.pose[offset + 2 * i + 1] * pixel.height / 1024
+          x: bounds.left + eng.pose[offset + 2 * i] * bounds.width / 1024,
+          y: bounds.top + eng.pose[offset + 2 * i + 1] * bounds.height / 1024
         });
         pts = {
           ...anchors,
@@ -298,6 +314,9 @@ export function Warrior(props: WarriorProps) {
     });
     return () => {
       stop();
+      observer.disconnect();
+      window.removeEventListener('resize', invalidate);
+      window.removeEventListener('scroll', invalidate, true);
       document.removeEventListener('visibilitychange', visibility);
     };
   }, [scene, rest]);

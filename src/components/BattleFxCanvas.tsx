@@ -2170,6 +2170,8 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    let compact = false;
+    let hudBottom = 0;
     const resizeCanvas = () => {
       const rect = canvas.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
@@ -2177,6 +2179,10 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
       }
       const targetW = Math.round(rect.width);
       const targetH = Math.round(rect.height);
+      compact = window.innerWidth <= 500;
+      hudBottom = compact
+        ? canvas.closest('.mobile-frame')?.querySelector('.game-top-hud')?.getBoundingClientRect().bottom ?? 0
+        : 0;
       if (targetW > 0 && targetH > 0 && (canvas.width !== targetW || canvas.height !== targetH)) {
         canvas.width = targetW;
         canvas.height = targetH;
@@ -2189,6 +2195,7 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
       resizeObs.observe(canvas);
     }
     window.addEventListener('resize', resizeCanvas, { passive: true });
+    window.addEventListener('scroll', resizeCanvas, { capture: true, passive: true });
 
     // Prevent delta-time spike or particle backlog when returning from a background tab
     const handleVisibilityChange = () => {
@@ -3543,8 +3550,8 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
           if (hero && enemy) {
             choreography.draw(ctx,{ key:cast.id+cast.start, design, elapsed, ...timing }, {
               tip:hero.classId==='mage'?hero.staffTip:hero.weaponTip,
-              grip:hero.weaponGrip, target:enemy.bodyCenter, ground:enemy.groundContact,
-            },canvas.getBoundingClientRect());
+              grip:hero.weaponGrip, target:enemy.bodyCenter, ground:enemy.groundContact, head:enemy.headCenter,
+            }, {...(canvasRectRef.current ?? canvas.getBoundingClientRect()), compact, hudBottom});
           }
         }
       }
@@ -3555,6 +3562,7 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
     return () => {
       if (resizeObs) resizeObs.disconnect();
       window.removeEventListener('resize', resizeCanvas);
+      window.removeEventListener('scroll', resizeCanvas, true);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       unsubscribe();
     };

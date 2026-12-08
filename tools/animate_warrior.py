@@ -79,6 +79,10 @@ for skill, (family, prepare, strike, reach, height, crouch, lean) in json.loads(
            old_angle+(strike-next(a for t,a in old_keys if t==1))*.55 if 1<phase<2 else old_angle)
           for i,(phase,old_angle) in enumerate(old_keys)]
     name='skill_warrior_cast_'+skill
+    if skill=='blood_thirst':
+        keys=[(0,0),(.29,31),(.62,47),(1,9),(1.37,16),(2,0)]
+    elif skill=='iron_fortress':
+        keys=[(0,0),(.34,8),(.67,14),(1,22),(1.55,19),(2,0)]
     skill_styles[name]=(keys,reach,height,crouch,lean)
     if family=='awakening':awakenings.add(name)
 for skill in skill_styles:
@@ -116,6 +120,14 @@ def pose(name,t):
             grip+=complex(-16*curve(t,[(0,0),(.26,1),(impact,0),(1,0)]),-8*drive)
         elif name=='skill_warrior_cast_ground_breaker':
             root+=complex(12*drive,8*curve(t,[(0,0),(.33,0),(impact,1),(1,0)]))
+        elif name=='skill_warrior_cast_blood_thirst':
+            gather=curve(t,[(0,0),(impact*.62,1),(impact,.34),(1,0)])
+            grip+=complex(29*gather+27*drive,51*gather)
+            root+=complex(-8*gather,17*gather)
+        elif name=='skill_warrior_cast_iron_fortress':
+            brace=curve(t,[(0,0),(impact*.66,.73),(impact,1),(.8,.85),(1,0)])
+            grip+=complex(78*brace,11*brace)
+            root+=complex(-6*brace,9*brace)
         tor=lean*drive;nod=-tor*.45
         hair=-2.5*curve(max(0,t-.05),[(0,0),(impact,1),(1,0)])
         cloth=-3*drive;hem=-7*curve(max(0,t-.08),[(0,0),(impact,1),(.88,-.36),(1,0)])

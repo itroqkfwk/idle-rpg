@@ -25,7 +25,7 @@ interface Manifest {
 }
 async function load(classId: CharacterClassId) {
   // Atlas, manifest and packed samples must come from the same revision.
-  const asset = (file: string) => './' + classId + '-lab/' + file + '?v=combat-v37-preview';
+  const asset = (file: string) => './' + classId + '-lab/' + file + '?v=combat-v371-preview';
   async function get(file: string) {
     const response = await fetch(asset(file));
     if (!response.ok) throw new Error(file + ' ' + response.status);
@@ -131,6 +131,8 @@ export function createPainter(canvas: HTMLCanvasElement, {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   let last = -1;
+  let poseSource: Float32Array | undefined;
+  let vertices: Float32Array;
   return {
     draw(points: Float32Array, face: number, size: number) {
       if (canvas.width !== size || canvas.height !== size) {
@@ -144,7 +146,11 @@ export function createPainter(canvas: HTMLCanvasElement, {
         last = face;
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, pos);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, points.subarray(0, coords.length));
+      if (poseSource !== points) {
+        poseSource = points;
+        vertices = points.subarray(0, coords.length);
+      }
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertices);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawElements(gl.TRIANGLES, rig.indices.length, gl.UNSIGNED_SHORT, 0);
     },

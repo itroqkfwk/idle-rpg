@@ -168,8 +168,8 @@ export const SkillPreviewStage: React.FC<SkillPreviewStageProps> = ({ skill }) =
       if (design && stageRect && att && monAtt) {
         choreography.draw(ctx,{key:skill.id,design,elapsed:elapsedMs,...timing},{
           tip:skill.classId==='mage'?att.staffTip:att.weaponTip,grip:att.weaponGrip,
-          target:monAtt.bodyCenter,ground:monAtt.groundContact,
-        },stageRect);
+          target:monAtt.bodyCenter,ground:monAtt.groundContact,head:monAtt.headCenter,
+        },{...stageRect,compact:window.innerWidth<=500});
         return;
       }
       ctx.save();
