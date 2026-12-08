@@ -80,7 +80,27 @@ def cut(selection):
     im[~selection]=0
     return Image.fromarray(im)
 
-add("staff",cut(staff),lambda x,y:{"staff":1})
+def restore_staff():
+    # The skirt hides part of the wooden shaft in the source. Follow its
+    # surviving right edge and reuse intact cross-sections of the wood.
+    def right_edge(y):
+        return 645 + np.flatnonzero(pixels[y,645:750,3] > 30)[-1]
+
+    def profile(y):
+        edge = right_edge(y)
+        return pixels[y,edge-23:edge+3].astype(float)
+
+    upper, lower = profile(721), profile(823)
+    underlay = np.zeros_like(pixels)
+    for y in range(735,824):
+        edge = right_edge(y)
+        u = (y-721)/(823-721)
+        row = upper*(1-u) + lower*u
+        row[:,3] *= min(1, (y-734)/7, (824-y)/6)
+        underlay[y,edge-23:edge+3] = np.rint(row).astype(np.uint8)
+    return Image.alpha_composite(Image.fromarray(underlay), cut(staff))
+
+add("staff",restore_staff(),lambda x,y:{"staff":1})
 add("body",cut(body & ~staff & ~free_arm),lambda x,y:{"body": max(0,min(1,(795-y)/190)), "root":1-max(0,min(1,(795-y)/190))},6,8)
 def sleeve_weights(x,y):
     u=max(0,min(1,(x-607)/143))
