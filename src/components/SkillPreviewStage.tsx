@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Play, Pause, RotateCcw } from 'lucide-react';
 import { Monster, Skill } from '../types/game';
 import { Warrior, Controls, defaults } from '../localWarrior/Warrior';
-import { createCombatFx, getCombatFxDesign, skillVisualTiming } from '../utils/combatChoreographyFx';
+import { combatFxFace, createCombatFx, getCombatFxDesign, skillVisualTiming } from '../utils/combatChoreographyFx';
 import { MonsterSkeletalRig } from './MonsterSkeletalRig';
 import { HeroRigState } from '../data/heroAnimationClips';
 import { getSkillElementMeta } from './RpgIcons';
@@ -169,6 +169,7 @@ export const SkillPreviewStage: React.FC<SkillPreviewStageProps> = ({ skill }) =
         choreography.draw(ctx,{key:skill.id,design,elapsed:elapsedMs,...timing},{
           tip:skill.classId==='mage'?att.staffTip:att.weaponTip,grip:att.weaponGrip,
           target:monAtt.bodyCenter,ground:monAtt.groundContact,head:monAtt.headCenter,
+          face:combatFxFace(att),
         },{...stageRect,compact:window.innerWidth<=500});
         return;
       }

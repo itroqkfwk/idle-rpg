@@ -72,6 +72,7 @@ skill_styles={
 }
 awakenings={'skill_warrior_awakening'}
 config=Path(__file__).with_name('skill_choreography.json')
+warrior_beats=json.loads(config.with_name('skill_pose_beats.json').read_text('utf8'))['warrior']
 for skill, (family, prepare, strike, reach, height, crouch, lean) in json.loads(config.read_text('utf-8-sig'))['warrior'].items():
     old_keys=skill_styles['skill_warrior_'+family][0]
     first=max(i for i,(phase,_) in enumerate(old_keys) if phase<.65)
@@ -131,6 +132,22 @@ def pose(name,t):
         tor=lean*drive;nod=-tor*.45
         hair=-2.5*curve(max(0,t-.05),[(0,0),(impact,1),(1,0)])
         cloth=-3*drive;hem=-7*curve(max(0,t-.08),[(0,0),(impact,1),(.88,-.36),(1,0)])
+        if name.startswith('skill_warrior_cast_'):
+            # Pelvis XY, torso tilt, hilt XY and blade pitch are keyed together.
+            # Both arm chains solve against the moving hilt and both legs keep contact.
+            beats=warrior_beats[name.removeprefix('skill_warrior_cast_')]
+            phase=t/impact if t<=impact else 1+(t-impact)/(1-impact)
+            def track(column, delay=0):
+                keys=[(0,0),*((row[0],row[column]) for row in beats),(2,0)]
+                return curve(max(0,phase-delay),keys)
+            root+=complex(track(1),track(2))
+            tor+=track(3)
+            nod-=track(3,.07)*.57
+            grip+=complex(track(4),track(5))
+            blade+=track(6)
+            hair-=track(3,.13)*.4
+            cloth+=track(3,.12)*.72
+            hem+=track(3,.18)*1.35
     else:
         if name.startswith('Attack'):
             # Each stroke has its own wind-up and blade follow-through. Translation

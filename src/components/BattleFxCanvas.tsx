@@ -1,4 +1,4 @@
-import { createCombatFx, getCombatFxDesign, skillVisualTiming } from '../utils/combatChoreographyFx';
+import { combatFxFace, createCombatFx, getCombatFxDesign, skillVisualTiming } from '../utils/combatChoreographyFx';
 import React, { useEffect, useRef } from 'react';
 import { SkillEffectType, CharacterClassId, EquipmentRarity, BossPatternType, BossPatternVfxEvent } from '../types/game';
 import { AmbientParticleType } from '../data/stages';
@@ -3544,13 +3544,14 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
       if (cast && design) {
         const elapsed = Date.now()-cast.start;
         const timing = skillVisualTiming(cast.awakening);
-        if (elapsed<=timing.impact+330) {
+        if (elapsed<=timing.impact+timing.tail) {
           const hero = combatAnchorRegistry.getHeroAnchors('main_battle');
           const enemy = combatAnchorRegistry.getMonsterAnchors('main_battle');
           if (hero && enemy) {
             choreography.draw(ctx,{ key:cast.id+cast.start, design, elapsed, ...timing }, {
               tip:hero.classId==='mage'?hero.staffTip:hero.weaponTip,
               grip:hero.weaponGrip, target:enemy.bodyCenter, ground:enemy.groundContact, head:enemy.headCenter,
+              face:combatFxFace(hero),
             }, {...(canvasRectRef.current ?? canvas.getBoundingClientRect()), compact, hudBottom});
           }
         }

@@ -163,6 +163,7 @@ staff_release = {
 
 skill_families = {}
 config = json.loads(Path(__file__).with_name("skill_choreography.json").read_text("utf-8-sig"))
+mage_beats = json.loads(Path(__file__).with_name("skill_pose_beats.json").read_text("utf8"))["mage"]
 for skill,(group,prepare,strike,reach,height,lean,shoulder,forearm) in config["mage"].items():
     name = "skill_mage_cast_" + skill
     family = "skill_mage_" + group
@@ -236,6 +237,20 @@ def pose(name,t):
             shoulder-=11*conduct
             forearm+=27*conduct
         lag=curve(phase,[(0,0),(.68,1.5),(1.23,-4),(2,0)])
+        if name.startswith("skill_mage_cast_"):
+            # Wand-hand XY, torso tilt and elevation, head tilt, and the free arm.
+            beats=mage_beats[name.removeprefix("skill_mage_cast_")]
+            def track(column, delay=0):
+                keys=[(0,0),*((row[0],row[column]) for row in beats),(2,0)]
+                return curve(max(0,phase-delay),keys)
+            reach+=track(1)
+            height+=track(2)
+            lean+=track(3)
+            lift+=track(4)
+            nod+=track(5)
+            shoulder+=track(6)
+            forearm+=track(7)
+            lag-=track(3,.12)*.65
     elif name in ["Idle","Run"]:
         move=name=="Run"
         lift=(2 if move else 1)*sway;lean=(1.2 if move else .7)*sway

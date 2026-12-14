@@ -1,4 +1,4 @@
-import type { ClientPoint } from './combatAnchorRegistry';
+import type { ClientPoint, HeroSceneAttachments } from './combatAnchorRegistry';
 
 const designs = {
   power_slash: { shape: 'edge', color: '#ff9c5d', core: '#fff1bb' },
@@ -40,15 +40,24 @@ export function getCombatFxDesign(id: string | null | undefined): Design | undef
   return id && Object.prototype.hasOwnProperty.call(designs, id) ? designs[id as keyof typeof designs] : undefined;
 }
 export const skillVisualTiming = (awakening: boolean) =>
-  awakening ? { release: 240, impact: 480, end: 820, hitStop: 130 } : { release: 160, impact: 260, end: 480, hitStop: 70 };
+  awakening
+    ? { awakening, release: 240, impact: 480, end: 820, hitStop: 130, tail: 375 }
+    : { awakening, release: 160, impact: 260, end: 480, hitStop: 70, tail: 330 };
 
 type Context = CanvasRenderingContext2D;
-type Points = { grip: ClientPoint; tip: ClientPoint; target: ClientPoint; ground: ClientPoint; head?: ClientPoint };
+type FaceArea = ClientPoint & { radius: number };
+type Points = { grip: ClientPoint; tip: ClientPoint; target: ClientPoint; ground: ClientPoint; head?: ClientPoint; face?: FaceArea };
 type Viewport = { left: number; top: number; width: number; height: number; compact?: boolean; hudBottom?: number };
-type Cast = { key: string; design: Design; elapsed: number; release: number; impact: number };
+type Cast = { key: string; design: Design; elapsed: number; release: number; impact: number; awakening: boolean; tail: number };
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const lerp = (a: number, b: number, t: number) => a + (b-a)*t;
 const mix = (a: ClientPoint, b: ClientPoint, t: number) => ({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t)});
+
+export function combatFxFace(hero: HeroSceneAttachments): FaceArea | undefined {
+  if (!hero.canvasRect?.height) return;
+  const size = hero.canvasRect.height;
+  return { x: hero.bodyCenter.x + size * .045, y: hero.bodyCenter.y - size * .207, radius: size * .13 };
+}
 
 function taperedStroke(ctx: Context, points: ClientPoint[], width: number, color: string) {
   if (points.length < 3) return;
@@ -251,14 +260,27 @@ const layeringShapes = new Set<Design['shape']>([
   'cross', 'fissure', 'rain', 'swords', 'frost', 'pillar', 'rupture', 'eclipse', 'well', 'thunder',
 ]);
 
-function protectEnemy(ctx: Context, target: ClientPoint, ground: ClientPoint, head: ClientPoint | undefined, view: Viewport) {
+const casterShapes = new Set<Design['shape']>([
+  'edge', 'wave', 'cross', 'ice', 'fire', 'flame_edge', 'bolt', 'spiral', 'arcane', 'familiar', 'aura', 'ward',
+]);
+
+function protectEnemy(ctx: Context, target: ClientPoint, ground: ClientPoint, head: ClientPoint | undefined, view: Viewport, awakening: boolean) {
   const height = Math.max(28, ground.y - (head?.y ?? target.y - 21));
-  const rx = Math.min(38, Math.max(13, height * .35));
-  const ry = Math.min(52, Math.max(22, height * .54));
+  const rx = Math.min(awakening ? 46 : 38, Math.max(13, height * (awakening ? .44 : .35)));
+  const ry = Math.min(awakening ? 58 : 52, Math.max(22, height * (awakening ? .61 : .54)));
   ctx.beginPath();
   ctx.rect(0, 0, view.width, view.height);
   ctx.ellipse(target.x, Math.min(target.y, ground.y - ry * .68), rx, ry, 0, 0, Math.PI * 2);
   ctx.clip('evenodd');
+}
+
+function drawAwakeningFloor(ctx: Context, floor: ClientPoint, age: number, impact: number, duration: number, color: string, core: string) {
+  const buildup = clamp(age / impact);
+  const tail = clamp((age - impact) / duration);
+  const radius = 21 + 38 * buildup + 12 * tail;
+  ctx.globalAlpha = (.28 + .52 * buildup) * (1 - tail);
+  armatureGlyph(ctx, floor, radius, 8, age * .0018, color);
+  if (age >= impact) armatureGlyph(ctx, floor, radius + 13 * tail, 8, -age * .0018, core);
 }
 
 function drawContact(ctx: Context, center: ClientPoint, origin: ClientPoint, age: number, color: string, core: string) {
@@ -284,8 +306,8 @@ export function createCombatFx() {
   return {
     draw(ctx:Context, cast:Cast|null, points:Points|null, rect:Viewport) {
       if (!cast || !points) {key='';return;}
-      const { design, elapsed, release, impact }=cast;
-      if (elapsed>impact+330) return;
+      const { design, elapsed, release, impact, awakening, tail: decay }=cast;
+      if (elapsed>impact+decay) return;
       if (key!==cast.key || elapsed<lastSample) {
         key=cast.key;history=[];origin=undefined;hit=undefined;lastSample=-1;
       }
@@ -300,13 +322,25 @@ export function createCombatFx() {
         ctx.beginPath();
         ctx.rect(0, top, rect.width, Math.max(0, Math.min(rect.height, ground.y + 32) - top));
         ctx.clip();
+        const face = points.face;
+        if (face && casterShapes.has(shape) && (elapsed < impact || shape === 'aura' || shape === 'ward' || shape === 'edge')) {
+          const center = local(face);
+          ctx.beginPath();
+          ctx.rect(0, 0, rect.width, rect.height);
+          ctx.ellipse(center.x, center.y, face.radius, face.radius * 1.1, 0, 0, Math.PI * 2);
+          ctx.clip('evenodd');
+        }
       }
       if(elapsed>=release) origin ??= {...points.tip};
       if(elapsed>=impact) hit ??= points;
       const protectedImpact = Boolean(rect.compact && (elapsed >= impact || layeringShapes.has(shape)));
       if (protectedImpact) {
         ctx.save();
-        protectEnemy(ctx, target, ground, points.head && local(points.head), rect);
+        protectEnemy(ctx, target, ground, points.head && local(points.head), rect, awakening);
+      }
+      if (awakening) {
+        drawAwakeningFloor(ctx, local(hit?.ground ?? points.ground), elapsed, impact, decay, color, core);
+        ctx.globalAlpha = 1;
       }
       const finish = () => {
         if (protectedImpact) ctx.restore();

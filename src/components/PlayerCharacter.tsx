@@ -352,9 +352,9 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
 
         {/* Awakening Explosion Aura */}
         {isAwakeningCasting && (
-          <div className="hero-awakening-burst-aura">
+          <div className={`hero-awakening-burst-aura${hasAuthoredFx ? ' hero-awakening-ground-aura' : ''}`}>
             <div className="awakening-shockwave" />
-            <div className="awakening-pillar-ray" />
+            {!hasAuthoredFx && <div className="awakening-pillar-ray" />}
           </div>
         )}
 
@@ -896,6 +896,20 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
           border: 3px solid #fbbf24;
           box-shadow: 0 0 30px #f59e0b, inset 0 0 20px #fbbf24;
           animation: shockwaveExpand 0.6s ease-out infinite;
+        }
+
+        .hero-awakening-ground-aura {
+          inset: 0;
+          z-index: 2;
+        }
+
+        .hero-awakening-ground-aura .awakening-shockwave {
+          bottom: 2px;
+          width: 70%;
+          height: 14%;
+          border-width: 2px;
+          box-shadow: inset 0 0 7px #fbbf24;
+          animation: shockwaveExpand 0.82s ease-out both;
         }
 
         @keyframes shockwaveExpand {

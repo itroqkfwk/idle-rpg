@@ -1230,6 +1230,8 @@ export const App: React.FC = () => {
   }, [awakeningGauge]);
 
   const awakeningSkillRef = useRef(awakeningSkill);
+  const qaAwakeningRef = useRef<Skill | null>(null);
+  const qaAwakeningStartRef = useRef<{ id: string; startedAt: number } | null>(null);
   useEffect(() => {
     awakeningSkillRef.current = awakeningSkill;
   }, [awakeningSkill]);
@@ -1626,7 +1628,14 @@ export const App: React.FC = () => {
       let candidate: Skill | null = null;
       let isAwakeningCast = false;
 
-      if (
+      const qaAwakening = qaAwakeningRef.current;
+      qaAwakeningRef.current = null;
+      const useQaAwakening = qaAwakening?.classId === classIdRef.current;
+      if (useQaAwakening) {
+        candidate = qaAwakening;
+        isAwakeningCast = true;
+        qaAwakeningStartRef.current = { id: qaAwakening.id, startedAt: now };
+      } else if (
         awakeningUnlockedRef.current &&
         (saveDataRef.current.stats?.level ?? 1) >= 30 &&
         (awakeningGaugeRef.current ?? 0) >= 100 &&
@@ -1698,10 +1707,12 @@ export const App: React.FC = () => {
       if (isAwakeningCast) {
         // === AWAKENING SPECTACLE TIMELINE ===
         setIsAwakeningCasting(true);
-        setSaveData((prev) => ({
-          ...prev,
-          awakeningGauge: prev.infiniteAwakening ? 100 : 0,
-        }));
+        if (!useQaAwakening) {
+          setSaveData((prev) => ({
+            ...prev,
+            awakeningGauge: prev.infiniteAwakening ? 100 : 0,
+          }));
+        }
         sound.playFanfare();
         setScreenShake('boss');
 
@@ -3594,6 +3605,18 @@ export const App: React.FC = () => {
         setIsFinisherHit(step === 3);
         setIsCriticalHit(crit);
       },
+      ...(['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
+        && new URLSearchParams(window.location.search).get('combatAwakeningQa') === '1' ? {
+          queueAwakening: (id: string) => {
+            const skill = skillsRef.current.find(entry =>
+              entry.id === id && entry.classId === classIdRef.current && entry.isAwakening);
+            if (!skill || qaAwakeningRef.current || isCastingRef.current) return false;
+            qaAwakeningRef.current = skill;
+            qaAwakeningStartRef.current = null;
+            return true;
+          },
+          getAwakeningStart: () => qaAwakeningStartRef.current,
+        } : {}),
       triggerAwakeningNow: () => {
         setSaveData((prev) => {
           const updated: GameSaveData = {

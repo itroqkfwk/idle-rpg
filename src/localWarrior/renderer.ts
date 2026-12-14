@@ -25,7 +25,7 @@ interface Manifest {
 }
 async function load(classId: CharacterClassId) {
   // Atlas, manifest and packed samples must come from the same revision.
-  const asset = (file: string) => './' + classId + '-lab/' + file + '?v=combat-v371-preview';
+  const asset = (file: string) => './' + classId + '-lab/' + file + '?v=combat-v372-preview';
   async function get(file: string) {
     const response = await fetch(asset(file));
     if (!response.ok) throw new Error(file + ' ' + response.status);
