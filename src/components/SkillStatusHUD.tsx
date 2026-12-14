@@ -424,6 +424,13 @@ export const SkillStatusHUD: React.FC<SkillStatusHUDProps> = ({
           color: #fbbf24 !important;
         }
 
+        @media (max-width: 699px) {
+          .awakening-skill-slot {
+            width: 68px;
+            padding-inline: 2px;
+          }
+        }
+
         .awakening-gauge-tag {
           position: absolute;
           font-size: 8.5px;

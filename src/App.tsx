@@ -1731,7 +1731,11 @@ export const App: React.FC = () => {
           setHitComboStep(3);
           setIsCriticalHit(true);
           setScreenShake('boss');
-          addDamageNumberRef.current(skillDamage, true, false, true, synergyBanner || `👑 ${castSkill.name}`);
+          const title = `👑 ${castSkill.name}`;
+          const label = synergyBanner && window.matchMedia('(max-width: 767px)').matches
+            ? `${title} ${synergyBanner.match(/\(\+\d+%\)$/)?.[0] ?? ''}`.trim()
+            : synergyBanner || title;
+          addDamageNumberRef.current(skillDamage, true, false, true, label);
           recentDamageLogRef.current.push({ time: Date.now(), amount: skillDamage });
 
           setTimeout(() => setIsHitStop(false), 130);

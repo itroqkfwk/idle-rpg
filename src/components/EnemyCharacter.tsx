@@ -297,23 +297,28 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
     >
       {/* Overhead Damage Numbers strictly anchored to Monster Sprite (non-overlapping x/y stagger) */}
       <div className="monster-damage-anchor-layer">
-        {damages && damages.slice(-5).map((dmg, idx) => (
-          <div
-            key={dmg.id}
-            className={`monster-dmg-pop ${dmg.isSkill ? 'dmg-skill' : dmg.isCritical ? 'dmg-crit' : 'dmg-normal'}`}
-            style={{
-              left: `calc(50% + ${dmg.offsetX ?? ((idx % 3) - 1) * 26}px)`,
-              top: `${-idx * 18}px`,
-            }}
-          >
-            {dmg.isSkill ? (
-              <span className="skill-burst-label">{dmg.skillName ?? 'SKILL!'}</span>
-            ) : dmg.isCritical ? (
-              <span className="crit-burst-label">CRIT!</span>
-            ) : null}
-            {dmg.value.toLocaleString()}
-          </div>
-        ))}
+        {damages && damages.slice(-5).map((dmg, idx) => {
+          const amount = dmg.value.toLocaleString();
+          return (
+            <div
+              key={dmg.id}
+              className={`monster-dmg-pop ${dmg.isSkill ? 'dmg-skill' : dmg.isCritical ? 'dmg-crit' : 'dmg-normal'}`}
+              style={{
+                left: `calc(50% + ${dmg.offsetX ?? ((idx % 3) - 1) * 26}px)`,
+                top: `${-idx * 18}px`,
+              }}
+            >
+              {dmg.isSkill ? (
+                <span className="skill-burst-label">{dmg.skillName ?? 'SKILL!'}</span>
+              ) : dmg.isCritical ? (
+                <span className="crit-burst-label">CRIT!</span>
+              ) : null}
+              <span className="damage-amount" style={{ '--amount-length': amount.length } as React.CSSProperties}>
+                {amount}
+              </span>
+            </div>
+          );
+        })}
       </div>
 
       {/* Overhead Enemy HP Cluster */}
@@ -780,7 +785,7 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
 
         @keyframes monsterSkillPopAnim {
           0% { opacity: 0; transform: scale(0.3) translateY(14px); }
-          22% { opacity: 1; transform: scale(1.4) translateY(-10px); }
+          22% { opacity: 1; transform: scale(var(--skill-peak, 1.4)) translateY(-10px); }
           45% { transform: scale(1.1) translateY(-20px); }
           80% { opacity: 1; transform: scale(1.02) translateY(-30px); }
           100% { opacity: 0; transform: scale(0.9) translateY(-42px); }
@@ -805,6 +810,32 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
           text-shadow: 0 0 10px #38bdf8, 0 1px 3px #000;
           text-align: center;
           font-weight: 900;
+        }
+
+        @media (max-width: 767px) {
+          /* Leave room for jitter, boss shake and the peak of the pop animation. */
+          .monster-damage-anchor-layer {
+            left: calc(50% - 11vw);
+          }
+          .monster-dmg-pop {
+            --skill-peak: 1.16;
+            width: max-content;
+            bottom: auto;
+            translate: -50% -85%;
+            text-align: center;
+          }
+          .monster-dmg-pop .damage-amount {
+            font-size: min(1em, calc(72vw / var(--amount-length)));
+          }
+          .monster-dmg-pop .skill-burst-label {
+            max-width: 48vw;
+            margin: auto;
+            font-size: min(4.2vw, 17px);
+            letter-spacing: 0.3px;
+            white-space: normal;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+          }
         }
 
         .hit-stop-freeze {
