@@ -78,7 +78,7 @@ export const PetPage: React.FC<PetPageProps> = ({
           <div className="drawer-title-icon">
             <Sparkles size={18} color="#f59e0b" />
           </div>
-          <span>숲속 정령 펫 동반자</span>
+          <span>동행하는 펫</span>
         </div>
         {onClose && (
           <button className="drawer-close-btn" onClick={onClose} title="닫기">

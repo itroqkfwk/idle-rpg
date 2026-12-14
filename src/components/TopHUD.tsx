@@ -139,7 +139,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
           <>
             <div className="stage-name-text">
               {stage.isBossStage && stage.inBossFight ? (
-                <span className="boss-stage-text">🔥 Ch.{stage.chapter}-10 BOSS</span>
+                <span className="boss-stage-text">{currentChapter.name.split(' (')[0]}</span>
               ) : stage.stage === 10 ? (
                 <span className="boss-ready-text">⚔️ Ch.{stage.chapter}-10 보스 대기</span>
               ) : (
@@ -158,9 +158,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
                 <span className="stage-kill-count-txt">{stage.killCount}/{stage.killsRequired}</span>
               </div>
             ) : stage.inBossFight ? (
-              <div className={`stage-boss-timer ${stage.bossTimeLeft <= 10 ? 'timer-hurry' : ''}`}>
-                ⏱️ 남은 시간 {stage.bossTimeLeft}초
-              </div>
+              <div className="stage-boss-ready-sub">제 {stage.chapter} 장 · 10구역</div>
             ) : (
               <div className="stage-boss-ready-sub">
                 보스 소환 가능

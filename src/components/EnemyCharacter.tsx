@@ -288,18 +288,14 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
       className={`enemy-character-box ${isBoss ? 'is-boss-combatant' : ''}`}
       data-enemy-state={enemyAnimState}
     >
-      {/* Overhead Damage Numbers strictly anchored to Monster Sprite (non-overlapping x/y stagger) */}
+      {/* Overhead Damage Numbers strictly anchored to Monster Sprite (oldest above the latest hit) */}
       <div className="monster-damage-anchor-layer">
-        {damages && damages.slice(-5).map((dmg, idx) => {
+        {damages && damages.slice(-5).map((dmg) => {
           const amount = dmg.value.toLocaleString();
           return (
             <div
               key={dmg.id}
               className={`monster-dmg-pop ${dmg.isSkill ? 'dmg-skill' : dmg.isCritical ? 'dmg-crit' : 'dmg-normal'}`}
-              style={{
-                left: `calc(50% + ${dmg.offsetX ?? ((idx % 3) - 1) * 26}px)`,
-                top: `${-idx * 18}px`,
-              }}
             >
               {dmg.isSkill ? (
                 <span className="skill-burst-label">{dmg.skillName ?? 'SKILL!'}</span>
@@ -735,7 +731,9 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
         /* Overhead Damage Numbers strictly elevated above Status Pills */
         .monster-damage-anchor-layer {
           position: absolute;
-          top: -46px;
+          bottom: calc(100% + 15px);
+          width: max-content;
+          gap: 7px;
           left: 50%;
           transform: translateX(-50%);
           pointer-events: none;
@@ -746,8 +744,10 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
         }
 
         .monster-dmg-pop {
-          position: absolute;
-          bottom: 0;
+          text-align: center;
+          line-height: 1.08;
+          transform-origin: bottom;
+          animation: monsterHitRise 480ms ease-out forwards;
           font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
           font-weight: 900;
           letter-spacing: -0.5px;
@@ -759,30 +759,48 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
           color: #ffffff;
           font-size: 1.35rem;
           text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 4px #000;
-          animation: monsterDmgPopAnim 0.42s ease-out forwards;
         }
 
         .dmg-crit {
           color: #fde047;
           font-size: 1.7rem;
           text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 10px #ea580c;
-          animation: monsterCritPopAnim 0.45s cubic-bezier(0.18, 0.9, 0.32, 1.25) forwards;
         }
 
         .dmg-skill {
           color: #c084fc;
           font-size: 2.1rem;
           text-shadow: 0 0 14px #a855f7, 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 24px #38bdf8;
-          animation: monsterSkillPopAnim 0.52s cubic-bezier(0.16, 1, 0.3, 1.2) forwards;
           z-index: 50;
         }
 
-        @keyframes monsterSkillPopAnim {
-          0% { opacity: 0; transform: scale(0.3) translateY(14px); }
-          22% { opacity: 1; transform: scale(var(--skill-peak, 1.4)) translateY(-10px); }
-          45% { transform: scale(1.1) translateY(-20px); }
-          80% { opacity: 1; transform: scale(1.02) translateY(-30px); }
-          100% { opacity: 0; transform: scale(0.9) translateY(-42px); }
+        /* Stack by measured text height. Only the leading hit gets the full accent. */
+        .monster-dmg-pop:not(:last-child) {
+          font-size: 18px;
+          --hit-peak: 1;
+          -webkit-text-stroke-width: 0.5px;
+        }
+        .monster-dmg-pop:not(:last-child) :is(.skill-burst-label,.crit-burst-label) {
+          font-size: 13px;
+          letter-spacing: 0;
+          margin-bottom: 2px;
+        }
+        @media (max-width: 767px) {
+          .monster-damage-anchor-layer:has(> :nth-child(3)) .monster-dmg-pop:not(:last-child) {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 15px;
+          }
+          .monster-dmg-pop:not(:last-child) .damage-amount {
+            font-size: min(1em, calc(40vw / var(--amount-length)));
+          }
+        }
+        @keyframes monsterHitRise {
+          0% { opacity: 0; transform: scale(.68); }
+          22% { opacity: 1; transform: scale(var(--hit-peak, 1.1)); }
+          70% { opacity: 1; transform: translateY(-3px); }
+          100% { opacity: 0; transform: translateY(-8px); }
         }
 
         .crit-burst-label {
@@ -807,16 +825,9 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
         }
 
         @media (max-width: 767px) {
-          /* Leave room for jitter, boss shake and the peak of the pop animation. */
+          /* Keep long awakening names inside the battle viewport. */
           .monster-damage-anchor-layer {
             left: calc(50% - 11vw);
-          }
-          .monster-dmg-pop {
-            --skill-peak: 1.16;
-            width: max-content;
-            bottom: auto;
-            translate: -50% -85%;
-            text-align: center;
           }
           .monster-dmg-pop .damage-amount {
             font-size: min(1em, calc(72vw / var(--amount-length)));

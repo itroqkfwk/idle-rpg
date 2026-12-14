@@ -3680,7 +3680,7 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="mobile-frame">
+    <div className="mobile-frame" data-tab={activeTab}>
       {/* 1. Floating Top Game Crest & HUD */}
       <TopHUD
         stats={stats}
@@ -3765,6 +3765,7 @@ export const App: React.FC = () => {
         {/* Quest Parchment Ribbon (Displayed only in main Adventure tab when not in Dungeon) */}
         {activeTab === 'adventure' && !activeDungeonRun && (
           <QuestWidget
+            stage={stage}
             quest={activeQuest}
             onClaim={handleClaimQuest}
             isCollapsed={saveData.questCollapsed}

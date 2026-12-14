@@ -55,7 +55,7 @@ export const DungeonPage: React.FC<DungeonPageProps> = ({
           <div className="drawer-title-icon">
             <Compass size={18} color="#fbbf24" />
           </div>
-          <span>특수 성장 던전 (Special Dungeons)</span>
+          <span>던전 탐험</span>
         </div>
         {onClose && (
           <button className="drawer-close-btn" onClick={onClose} title="닫기">

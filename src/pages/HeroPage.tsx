@@ -240,7 +240,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
           <div className="drawer-title-icon">
             <Swords size={18} color="#f59e0b" />
           </div>
-          <span>영웅 성장 & 전직</span>
+          <span>영웅 수첩</span>
           <span className="hero-level-chip">Lv.{stats.level}</span>
           <span className="hero-class-tag">{isPromoted ? currentClassConfig.promotionName : isPromotionPending ? `${currentClassConfig.promotionName} (대기)` : currentClassConfig.name}</span>
         </div>

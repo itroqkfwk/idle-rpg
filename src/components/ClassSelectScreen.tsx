@@ -40,12 +40,12 @@ export const ClassSelectScreen: React.FC<ClassSelectScreenProps> = ({ onConfirmC
       <div className="class-select-header">
         <div className="class-select-crest">
           <Crown size={22} color="#f59e0b" />
-          <span>DESTINY AWAKENING</span>
+          <span>모험가 길드</span>
           <Crown size={22} color="#f59e0b" />
         </div>
-        <h1 className="class-select-title">운명의 직업을 선택하십시오</h1>
+        <h1 className="class-select-title">어떤 모험가가 될까요?</h1>
         <p className="class-select-subtitle">
-          선택한 직업에 따라 고유의 기본 공격 모션, 스킬 풀, 전직 및 각성기가 결정됩니다.
+          대검을 휘두르는 전사와 별빛을 다루는 마법사 중 하나를 골라 주세요.
         </p>
       </div>
 
@@ -229,7 +229,7 @@ export const ClassSelectScreen: React.FC<ClassSelectScreenProps> = ({ onConfirmC
           <div className="btn-inner">
             {selectedClass === 'warrior' ? <Swords size={20} /> : <Wand2 size={20} />}
             <span>
-              {selectedClass === 'warrior' ? '[전사]로 모험 시작' : '[마법사]로 모험 시작'}
+              {selectedClass === 'warrior' ? '전사로 모험 시작' : '마법사로 모험 시작'}
             </span>
             <Check size={20} />
           </div>

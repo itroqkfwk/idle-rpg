@@ -100,7 +100,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
           <div className="drawer-title-icon">
             <Store size={18} color="#f59e0b" />
           </div>
-          <span>신비한 숲속 잡화점 & 소환 제단</span>
+          <span>숲속 잡화점</span>
         </div>
         {onClose && (
           <button className="drawer-close-btn" onClick={onClose} title="닫기">

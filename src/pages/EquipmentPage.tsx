@@ -260,7 +260,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
           <div className="drawer-title-icon">
             <Shield size={18} color="#38bdf8" />
           </div>
-          <span>장비 도감 & 무기고</span>
+          <span>장비와 무기고</span>
         </div>
         {onClose && (
           <button className="drawer-close-btn" onClick={onClose} title="닫기">

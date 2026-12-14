@@ -195,7 +195,6 @@ export const SkillStatusHUD: React.FC<SkillStatusHUDProps> = ({
           width: 100%;
           left: 0;
           bottom: 68px;
-          transition: bottom 0.2s ease;
         }
 
         .skill-hud-container {

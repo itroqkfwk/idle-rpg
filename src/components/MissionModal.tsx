@@ -316,6 +316,9 @@ export const MissionModal: React.FC<MissionModalProps> = ({
           }
           .mission-list-scroll {
             flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
             overflow-y: auto;
             overflow-x: hidden;
             padding: 12px 16px 16px;
@@ -330,11 +333,8 @@ export const MissionModal: React.FC<MissionModalProps> = ({
             background: rgba(148, 163, 184, 0.35);
             border-radius: 999px;
           }
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-          }
           .mission-card {
+            flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: space-between;

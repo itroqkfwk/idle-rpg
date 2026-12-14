@@ -1,8 +1,12 @@
 import React from 'react';
-import { Quest } from '../types/game';
+import { getStageEnvironment } from '../data/stages';
+import { Quest, StageState } from '../types/game';
 import { Scroll, Sparkles, CheckCircle2, ChevronRight, ChevronLeft, CalendarCheck, BookOpen } from 'lucide-react';
 
+const trail = [[18,47],[48,34],[78,40],[110,52],[142,42],[173,24],[204,19],[236,31],[267,40],[300,23]];
+
 interface QuestWidgetProps {
+  stage: StageState;
   quest: Quest | null;
   onClaim: (questId: string) => void;
   isCollapsed?: boolean;
@@ -15,6 +19,7 @@ interface QuestWidgetProps {
 }
 
 export const QuestWidget: React.FC<QuestWidgetProps> = ({
+  stage,
   quest,
   onClaim,
   isCollapsed = false,
@@ -25,6 +30,7 @@ export const QuestWidget: React.FC<QuestWidgetProps> = ({
   codexDiscoveredCount = 0,
   codexTotalCount = 22,
 }) => {
+  const area = getStageEnvironment(stage.chapter, stage.stage, stage.inBossFight);
   const percent = quest ? Math.min(100, Math.floor((quest.currentCount / quest.targetCount) * 100)) : 100;
   const isReady = quest ? quest.currentCount >= quest.targetCount && !quest.claimed : false;
 
@@ -108,7 +114,7 @@ export const QuestWidget: React.FC<QuestWidgetProps> = ({
                   <Scroll size={14} color="#f59e0b" />
                   {isReady && <span className="collapsed-notif-dot" />}
                 </div>
-                <span className="collapsed-txt">QUEST</span>
+                <span className="collapsed-txt">모험 일지</span>
                 <ChevronLeft size={13} color="#94a3b8" />
               </button>
             )}
@@ -136,13 +142,29 @@ export const QuestWidget: React.FC<QuestWidgetProps> = ({
         ) : (
           /* Expanded Dark Glass Tracker Card */
           <div className="quest-pc-card-inner">
+            <div className="travel-map">
+              <strong>{area.areaName}</strong>
+              <span>제 {stage.chapter} 장</span>
+              <svg viewBox="0 0 320 72" role="img" aria-label={`현재 위치 ${stage.stage} / 10`}>
+                <polyline points={trail.map(point => point.join(',')).join(' ')}
+                  fill="none" stroke="#88502d" strokeWidth="2" strokeDasharray="3 3" />
+                {trail.map(([x, y], i) => {
+                  const here = i + 1 === stage.stage;
+                  return <g key={i} transform={`translate(${x} ${y})`}>
+                    {here && <circle r="15" fill="#ffcf51" stroke="#873d20" />}
+                    <circle r={here ? 12 : 10} fill={here ? '#9c3020' : i < stage.stage ? '#27625a' : '#ffebbe'} stroke="#783d1f" />
+                    <text textAnchor="middle" y="4" fontSize="11" fontWeight="900" fill={i < stage.stage ? '#fff8dc' : '#69351c'}>{i + 1}</text>
+                  </g>;
+                })}
+              </svg>
+            </div>
             <div className="quest-pc-top">
               <div className="quest-pc-header-left">
                 <div className="quest-pc-icon-frame">
                   <Scroll size={13} color="#f59e0b" />
                 </div>
                 <div className="quest-pc-title-col">
-                  <span className="quest-pc-badge-lbl">QUEST</span>
+                  <span className="quest-pc-badge-lbl">모험 일지</span>
                   <span className="quest-pc-title" title={quest.title}>{quest.title}</span>
                 </div>
               </div>

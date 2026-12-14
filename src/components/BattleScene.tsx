@@ -371,7 +371,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
             {activeDungeonRun
               ? `던전 진행 중 · 종료 시 Ch.${stage.chapter}-${stage.stage} 복귀`
               : stage.stage === 10 && stage.inBossFight
-              ? `보스 결전 중 · 제한시간 ${stage.bossTimeLeft}초`
+              ? '보스 결전 중 · 자동 전투'
               : stage.stage === 10 && !stage.inBossFight
               ? '보스 도전 가능 · 자동 파밍 유지 중'
               : prestigeCount > 0 && promotion !== 'none' && stats.level < 30
@@ -382,6 +382,45 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
           </span>
         </div>
       </div>
+
+      {/* Boss Encounter Alert Badge & Emphasized Countdown Timer */}
+      {isBossFight && (
+        <div className="arena-center-banner">
+          <div className={`boss-alert-badge ${!activeDungeonRun && stage.bossTimeLeft <= 10 ? 'boss-alert-urgent' : ''}`}>
+            <Skull size={15} color="#ef4444" />
+            <span>
+              {activeDungeonRun
+                ? '유적 보스'
+                : (monster.id === 'c4_boss' || monster.id === 'c5_boss') && bossPhase === 2
+                ? '보스 2단계'
+                : '보스전'}
+            </span>
+            {!activeDungeonRun && (
+              <span className={`boss-inline-timer ${stage.bossTimeLeft <= 10 ? 'timer-hurry' : ''}`}>
+                {stage.bossTimeLeft}초
+              </span>
+            )}
+            <Flame size={15} color="#f97316" />
+          </div>
+          {bossPatternWarning && !activeDungeonRun && (
+            <div
+              className={`boss-pattern-warning-pill ${
+                bossPatternWarning === 'shadow_drop' || bossPatternWarning === 'crystal_explosion'
+                  ? 'warn-shadow'
+                  : 'warn-moon'
+              }`}
+            >
+              {bossPatternWarning === 'shadow_drop'
+                ? '2페이즈 특수 패턴 · 그림자 낙하 경고!'
+                : bossPatternWarning === 'crystal_explosion'
+                ? '2페이즈 특수 패턴 · 수정 폭발 경고!'
+                : bossPatternWarning === 'starlight_spear'
+                ? '보스 패턴 · 별빛 창 마력 충전 중!'
+                : '보스 패턴 · 달빛 충격파 시전 중!'}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ⚡ Combat Power Growth Chip */}
       {cpDelta && (
@@ -458,45 +497,6 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
             isVictory={isMonsterDefeated}
           />
         </div>
-
-        {/* Center: Boss Encounter Alert Badge & Emphasized Countdown Timer */}
-        {isBossFight && (
-          <div className="arena-center-banner">
-            <div className={`boss-alert-badge ${!activeDungeonRun && stage.bossTimeLeft <= 10 ? 'boss-alert-urgent' : ''}`}>
-              <Skull size={15} color="#ef4444" />
-              <span>
-                {activeDungeonRun
-                  ? 'ANCIENT RUINS BOSS'
-                  : (monster.id === 'c4_boss' || monster.id === 'c5_boss') && bossPhase === 2
-                  ? 'PHASE 2 · BOSS RAID'
-                  : 'BOSS RAID'}
-              </span>
-              {!activeDungeonRun && (
-                <span className={`boss-inline-timer ${stage.bossTimeLeft <= 10 ? 'timer-hurry' : ''}`}>
-                  ⏱️ {stage.bossTimeLeft}s
-                </span>
-              )}
-              <Flame size={15} color="#f97316" />
-            </div>
-            {bossPatternWarning && !activeDungeonRun && (
-              <div
-                className={`boss-pattern-warning-pill ${
-                  bossPatternWarning === 'shadow_drop' || bossPatternWarning === 'crystal_explosion'
-                    ? 'warn-shadow'
-                    : 'warn-moon'
-                }`}
-              >
-                {bossPatternWarning === 'shadow_drop'
-                  ? '2페이즈 특수 패턴 · 그림자 낙하 경고!'
-                  : bossPatternWarning === 'crystal_explosion'
-                  ? '2페이즈 특수 패턴 · 수정 폭발 경고!'
-                  : bossPatternWarning === 'starlight_spear'
-                  ? '보스 패턴 · 별빛 창 마력 충전 중!'
-                  : '보스 패턴 · 달빛 충격파 시전 중!'}
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Right Side: Monster Sprite & Floating Gold Drops */}
         <div className="combatant-slot enemy-slot">
@@ -1041,7 +1041,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
         /* Center Boss Alert */
         .arena-center-banner {
           position: absolute;
-          top: -64px;
+          top: 146px;
           left: 50%;
           transform: translateX(-50%);
           z-index: 10;
@@ -1391,15 +1391,6 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
           font-size: 11.5px;
           font-weight: 800;
           text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
-          z-index: 31;
-          pointer-events: none;
-          animation: lootPopIn 1.8s ease-out forwards;
-        }
-        @media (min-width: 700px) {
-          .battle-stage-notice-banner {
-            top: 72px;
-          }
-        }
           box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 0 12px rgba(245, 158, 11, 0.3);
           z-index: 30;
           pointer-events: none;
