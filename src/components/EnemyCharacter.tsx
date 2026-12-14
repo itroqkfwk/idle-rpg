@@ -8,7 +8,7 @@ interface EnemyCharacterProps {
   monster: Monster;
   isHit: boolean;
   isDefeated: boolean;
-  isAttacking: boolean;
+  strikeStart: number;
   isMoving?: boolean;
   isHitStop?: boolean;
   damages?: DamageNumberData[];
@@ -33,7 +33,7 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
   monster,
   isHit,
   isDefeated,
-  isAttacking,
+  strikeStart,
   isMoving = false,
   isHitStop,
   damages,
@@ -45,6 +45,7 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
   bossPatternWarning = null,
   bossPatternVfxEvent = null,
 }) => {
+  const isAttacking = strikeStart > 0;
   const [ghostHpPercent, setGhostHpPercent] = useState(100);
   const [phase2AnimActive, setPhase2AnimActive] = useState(false);
   const [patternImpactActive, setPatternImpactActive] = useState(false);
@@ -271,22 +272,14 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
 
   const activeBossPattern = bossPatternWarning ?? bossPatternVfxEvent?.pattern ?? null;
 
-  const getAttackClassByIdle = (idleCls: string) => {
-    if (isBoss) return 'enemy-act-attack boss-act-attack';
-    if (idleCls.includes('slime')) return 'enemy-act-attack slime-act-attack';
-    if (idleCls.includes('spirit') || idleCls.includes('bee')) return 'enemy-act-attack spirit-act-attack';
-    if (idleCls.includes('beast')) return 'enemy-act-attack beast-act-attack';
-    if (idleCls.includes('golem')) return 'enemy-act-attack golem-act-attack';
-    return 'enemy-act-attack';
-  };
-
+  const attacking = !isDeadState && !isFrozen && !isStunned && isAttacking;
   const getHitActionClass = () => {
     if (isDeadState) return 'enemy-act-defeat';
     if (activeHitStep === 3) return isBoss ? 'enemy-act-hit-3-boss' : 'enemy-act-hit-3';
     if (activeHitStep === 2) return isBoss ? 'enemy-act-hit-2-boss' : 'enemy-act-hit-2';
     if (activeHitStep === 1) return isBoss ? 'enemy-act-hit-1-boss' : 'enemy-act-hit-1';
     if (isFrozen || isStunned) return 'enemy-act-cc-frozen';
-    if (isAttacking || patternImpactActive || ch13SpecialActive) return getAttackClassByIdle(monsterConfig.idleClass);
+    if (attacking && !['bee-act-idle', 'spirit-act-idle'].includes(monsterConfig.idleClass)) return '';
     return monsterConfig.idleClass;
   };
 
@@ -385,7 +378,7 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
 
       {/* 2D Sprite Body Stage */}
       <div
-        className={`enemy-sprite-wrapper ${getHitActionClass()} ${!isDeadState && isCriticalHit ? 'hit-crit-recoil' : ''} ${
+        className={`enemy-sprite-wrapper ${attacking ? 'enemy-act-attack' : ''} ${getHitActionClass()} ${!isDeadState && isCriticalHit ? 'hit-crit-recoil' : ''} ${
           isHitStop ? 'hit-stop-freeze' : ''
         } ${isFrozen ? 'status-tint-freeze' : isBurning ? 'status-tint-burn' : ''} ${
           isGoldDungeonMob ? 'dungeon-gold-aura' : isExpDungeonMob ? 'dungeon-exp-aura' : isRuinsDungeonBoss ? 'dungeon-ruins-aura' : chapterVariantClass
@@ -463,6 +456,7 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
         <MonsterSkeletalRig
           monster={monster}
           animState={enemyAnimState}
+          strikeStart={attacking ? strikeStart : 0}
           bossPhase={bossPhase}
           bossPattern={activeBossPattern}
           isFrozen={isFrozen}
@@ -593,11 +587,11 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
         }
         @keyframes beastProwlIdle {
           0%, 100% { transform: translateY(0) scale(1, 1); }
-          50% { transform: translateY(2px) scale(1.03, 0.96); }
+          50% { transform: translateY(2px); }
         }
         @keyframes golemStanceIdle {
           0%, 100% { transform: translateY(0) scale(1, 1); }
-          50% { transform: translateY(1.5px) scale(1.02, 0.98); }
+          50% { transform: translateY(1.5px); }
         }
         .ch4-boss-halo {
           position: absolute;
@@ -1182,13 +1176,13 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
 
         /* Idle Animations by Monster Archetype */
         .slime-act-idle {
-          animation: slimeSquash 1.6s ease-in-out infinite;
+          animation: slimeFloat 1.6s ease-in-out infinite;
         }
 
-        @keyframes slimeSquash {
+        @keyframes slimeFloat {
           0%, 100% { transform: scale(1, 1); }
-          45% { transform: scale(1.08, 0.92) translateY(2px); }
-          70% { transform: scale(0.95, 1.05) translateY(-4px); }
+          45% { transform: translateY(2px); }
+          70% { transform: translateY(-4px); }
         }
 
         .mushroom-act-idle {
@@ -1224,77 +1218,7 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
 
         @keyframes bossRumble {
           0%, 100% { transform: translateY(0) scale(1); }
-          50% { transform: translateY(-5px) scale(1.02, 0.98); }
-        }
-
-        /* Archetype-Differentiated Monster Attack Motions (v3.1) */
-        .enemy-act-attack {
-          animation: enemyLungeAnim 0.28s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
-        }
-
-        .slime-act-attack {
-          animation: slimeAttackHop 0.32s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
-        }
-
-        .spirit-act-attack {
-          animation: spiritAttackSurge 0.3s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
-        }
-
-        .beast-act-attack {
-          animation: beastAttackPounce 0.28s cubic-bezier(0.16, 0.9, 0.25, 1) forwards;
-        }
-
-        .golem-act-attack {
-          animation: golemAttackSlam 0.36s cubic-bezier(0.22, 0.8, 0.25, 1) forwards;
-        }
-
-        .boss-act-attack {
-          animation: bossAttackCrush 0.38s cubic-bezier(0.18, 0.88, 0.25, 1) forwards;
-        }
-
-        @keyframes enemyLungeAnim {
-          0% { transform: translateX(0) scale(1); }
-          22% { transform: translateX(8px) scale(1.04, 0.95); }
-          52% { transform: translateX(-34px) scale(1.06, 0.98); }
-          100% { transform: translateX(0) scale(1); }
-        }
-
-        @keyframes slimeAttackHop {
-          0% { transform: translate(0, 0) scale(1, 1); }
-          24% { transform: translate(6px, 4px) scale(1.15, 0.84); }
-          54% { transform: translate(-38px, -18px) scale(0.92, 1.12); }
-          80% { transform: translate(-12px, 3px) scale(1.08, 0.92); }
-          100% { transform: translate(0, 0) scale(1, 1); }
-        }
-
-        @keyframes spiritAttackSurge {
-          0% { transform: translate(0, -10px) rotate(0deg) scale(1); }
-          26% { transform: translate(10px, -18px) rotate(6deg) scale(0.95, 1.06); }
-          56% { transform: translate(-34px, -14px) rotate(-8deg) scale(1.09, 0.95); }
-          100% { transform: translate(0, -10px) rotate(0deg) scale(1); }
-        }
-
-        @keyframes beastAttackPounce {
-          0% { transform: translate(0, 0) rotate(0deg) scale(1); }
-          22% { transform: translate(14px, 5px) rotate(6deg) scale(1.1, 0.88); }
-          50% { transform: translate(-52px, -10px) rotate(-9deg) scale(1.12, 0.94); }
-          78% { transform: translate(-16px, 2px) rotate(2deg) scale(0.98, 1.02); }
-          100% { transform: translate(0, 0) rotate(0deg) scale(1); }
-        }
-
-        @keyframes golemAttackSlam {
-          0% { transform: translate(0, 0) rotate(0deg) scale(1); }
-          30% { transform: translate(10px, -8px) rotate(7deg) scale(1.04, 1.04); }
-          58% { transform: translate(-36px, 4px) rotate(-9deg) scale(1.12, 0.9); }
-          100% { transform: translate(0, 0) rotate(0deg) scale(1); }
-        }
-
-        @keyframes bossAttackCrush {
-          0% { transform: translate(0, 0) rotate(0deg) scale(1); }
-          28% { transform: translate(12px, -8px) rotate(6deg) scale(1.06, 1.04); }
-          56% { transform: translate(-44px, 4px) rotate(-8deg) scale(1.14, 0.91); }
-          82% { transform: translate(-12px, 1px) rotate(-2deg) scale(1.03, 0.98); }
-          100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+          50% { transform: translateY(-5px); }
         }
 
         /* Distinct 3-Stage Monster Hit Reactions (v2.7) */
@@ -1311,14 +1235,14 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
         }
 
         @keyframes enemyHit1Anim {
-          0% { transform: translateX(0) scale(1, 1); }
-          32% { transform: translateX(8px) scale(0.95, 1.05) rotate(2deg); }
-          100% { transform: translateX(0) scale(1, 1) rotate(0deg); }
+          0% { transform: translateX(0); }
+          32% { transform: translateX(8px) rotate(2deg); }
+          100% { transform: translateX(0) rotate(0deg); }
         }
         @keyframes enemyHit1BossAnim {
-          0% { transform: translateX(0) scale(1, 1); }
-          32% { transform: translateX(3.5px) scale(0.98, 1.02); }
-          100% { transform: translateX(0) scale(1, 1); }
+          0% { transform: translateX(0); }
+          32% { transform: translateX(3.5px); }
+          100% { transform: translateX(0); }
         }
         @keyframes whiteFlashLight {
           0% { opacity: 0.78; }
@@ -1339,23 +1263,23 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
 
         @keyframes enemyHit2Anim {
           0% { transform: translateX(0) rotate(0deg); }
-          26% { transform: translateX(15px) translateY(-4px) scale(0.91, 1.09) rotate(8deg); }
-          58% { transform: translateX(6px) translateY(1px) scale(1.05, 0.95) rotate(-3.5deg); }
+          26% { transform: translateX(15px) translateY(-4px) rotate(8deg); }
+          58% { transform: translateX(6px) translateY(1px) rotate(-3.5deg); }
           82% { transform: translateX(2px) rotate(1.5deg); }
-          100% { transform: translateX(0) scale(1, 1) rotate(0deg); }
+          100% { transform: translateX(0) rotate(0deg); }
         }
         @keyframes enemyHit2BossAnim {
           0% { transform: translateX(0) rotate(0deg); }
-          28% { transform: translateX(6.5px) translateY(-2px) scale(0.95, 1.04) rotate(3deg); }
-          62% { transform: translateX(2.5px) scale(1.02, 0.98) rotate(-1.2deg); }
-          100% { transform: translateX(0) scale(1, 1) rotate(0deg); }
+          28% { transform: translateX(6.5px) translateY(-2px) rotate(3deg); }
+          62% { transform: translateX(2.5px) rotate(-1.2deg); }
+          100% { transform: translateX(0) rotate(0deg); }
         }
         @keyframes amberFlashMedium {
           0% { opacity: 0.72; }
           100% { opacity: 1; }
         }
 
-        /* 3타: 강한 넉백 (24px / 보스 11px), 몸체 압축 및 탄성 복원 */
+        /* 3타: 강한 넉백 (24px / 보스 11px), 회전과 위치 복원 */
         .enemy-act-hit-3,
         .enemy-act-finisher-hit {
           animation: enemyHit3Anim 0.3s cubic-bezier(0.18, 0.9, 0.22, 1) forwards;
@@ -1370,22 +1294,22 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
         }
 
         @keyframes enemyHit3Anim {
-          0% { transform: translateX(0) scale(1, 1) rotate(0deg); }
-          22% { transform: translateX(24px) translateY(4px) scale(1.18, 0.82) rotate(11deg); }
-          52% { transform: translateX(12px) translateY(-5px) scale(0.92, 1.09) rotate(-4deg); }
-          78% { transform: translateX(4px) translateY(1px) scale(1.04, 0.97) rotate(1.5deg); }
-          100% { transform: translateX(0) translateY(0) scale(1, 1) rotate(0deg); }
+          0% { transform: translateX(0) rotate(0deg); }
+          22% { transform: translateX(24px) translateY(4px) rotate(11deg); }
+          52% { transform: translateX(12px) translateY(-5px) rotate(-4deg); }
+          78% { transform: translateX(4px) translateY(1px) rotate(1.5deg); }
+          100% { transform: translateX(0) translateY(0) rotate(0deg); }
         }
         @keyframes enemyHit3BossAnim {
-          0% { transform: translateX(0) scale(1, 1) rotate(0deg); }
-          24% { transform: translateX(11px) translateY(2px) scale(1.09, 0.91) rotate(4.5deg); }
-          55% { transform: translateX(5px) translateY(-2px) scale(0.96, 1.04) rotate(-1.5deg); }
-          100% { transform: translateX(0) translateY(0) scale(1, 1) rotate(0deg); }
+          0% { transform: translateX(0) rotate(0deg); }
+          24% { transform: translateX(11px) translateY(2px) rotate(4.5deg); }
+          55% { transform: translateX(5px) translateY(-2px) rotate(-1.5deg); }
+          100% { transform: translateX(0) translateY(0) rotate(0deg); }
         }
         @keyframes whiteGoldFlashHeavy {
           0% {
             opacity: 0.68;
-            transform: scale(0.92) translateX(6px);
+            transform: translateX(3px);
           }
           40% {
             opacity: 0.86;

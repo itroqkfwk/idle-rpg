@@ -215,7 +215,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
                 top: `${-idx * 16}px`,
               }}
             >
-              -{dmg.value.toLocaleString()}
+              {dmg.value === 0 ? '방어' : `-${dmg.value.toLocaleString()}`}
             </div>
           ))}
       </div>

@@ -49,7 +49,7 @@ interface BattleSceneProps {
   activePet: Pet | null;
   equippedWeapon?: Equipment;
   isPlayerAttacking: boolean;
-  isMonsterAttacking: boolean;
+  monsterStrikeStart: number;
   isPlayerHit: boolean;
   isMonsterHit: boolean;
   isMonsterDefeated: boolean;
@@ -117,7 +117,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
   activePet,
   equippedWeapon,
   isPlayerAttacking,
-  isMonsterAttacking,
+  monsterStrikeStart,
   isPlayerHit,
   isMonsterHit,
   isMonsterDefeated,
@@ -509,7 +509,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
             monster={monster}
             isHit={isMonsterHit}
             isDefeated={isMonsterDefeated}
-            isAttacking={isMonsterAttacking}
+            strikeStart={monsterStrikeStart}
             isMoving={isMoving}
             isHitStop={isHitStop}
             damages={damages.filter((d) => !d.isPlayer)}

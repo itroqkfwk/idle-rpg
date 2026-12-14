@@ -1,3 +1,4 @@
+import type { Strike } from "./monsterStrikeMesh";
 import { CharacterClassId } from '../types/game';
 
 export type CombatSceneContextId = 'main_battle' | 'skill_preview' | 'pet_showcase';
@@ -37,6 +38,7 @@ export interface HeroSceneAttachments {
 export interface MonsterSceneAttachments {
   updatedAt: number;
   monsterId: string;
+  strike?: { start: number; design: Strike };
   archetype: string;
   clipId: string;
   animState: string;

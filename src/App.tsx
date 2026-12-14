@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { MONSTER_ATTACK_INTERVAL, MONSTER_ATTACK_DURATION, MONSTER_CONTACT_MS, splitMonsterDamage } from './utils/monsterAttack';
 import {
   ActiveTab,
   CharacterStats,
@@ -277,7 +278,7 @@ export const App: React.FC = () => {
 
   // Combat Animation & FX States
   const [isPlayerAttacking, setIsPlayerAttacking] = useState(false);
-  const [isMonsterAttacking, setIsMonsterAttacking] = useState(false);
+  const [monsterStrike, setMonsterStrike] = useState<{ id: string; start: number } | null>(null);
   const [isPlayerHit, setIsPlayerHit] = useState(false);
   const [isMonsterHit, setIsMonsterHit] = useState(false);
   const [isMonsterDefeated, setIsMonsterDefeated] = useState(false);
@@ -1966,8 +1967,11 @@ export const App: React.FC = () => {
     return () => clearInterval(dotTimer);
   }, []);
 
-  // --- 5. CC-Aware Monster Attack Tick (100ms Scheduler, 2.4s cadence) ---
+  // --- 5. CC-Aware Monster Attack Tick ---
   useEffect(() => {
+    let carry = 1;
+    let contactTimer: ReturnType<typeof setTimeout>;
+    let recoveryTimer: ReturnType<typeof setTimeout>;
     const timer = setInterval(() => {
       if (isMonsterDefeatedRef.current || currentMonsterRef.current.currentHp <= 0) return;
 
@@ -2041,7 +2045,6 @@ export const App: React.FC = () => {
               ? '수정 폭발'
               : '별빛 창';
 
-          setIsMonsterAttacking(true);
           setBossPatternVfxEvent({
             id: `bp_imp_${Date.now()}`,
             pattern: chosenPattern,
@@ -2084,31 +2087,37 @@ export const App: React.FC = () => {
             };
           });
 
-          setTimeout(() => setIsMonsterAttacking(false), 180);
           setTimeout(() => setIsPlayerHit(false), 240);
         }, 850);
 
         bossPatternPendingRef.current = { pattern: chosenPattern, timeoutId };
       }
 
-      if (now - lastMonsterAttackTimeRef.current < 2400) return;
+      if (now - lastMonsterAttackTimeRef.current < MONSTER_ATTACK_INTERVAL) return;
       lastMonsterAttackTimeRef.current = now;
 
-      setIsMonsterAttacking(true);
-      setTimeout(() => {
+      setMonsterStrike({ id: curMonSnapshot.id, start: now });
+      recoveryTimer = setTimeout(() => setMonsterStrike(null), MONSTER_ATTACK_DURATION);
+      contactTimer = setTimeout(() => {
         if (
+          lastMonsterAttackTimeRef.current !== now ||
+          currentMonsterRef.current.id !== curMonSnapshot.id ||
+          currentMonsterRef.current.currentHp <= 0 ||
           isMonsterDefeatedRef.current ||
           monsterStatusesRef.current.some((s) => s.type === 'freeze' || s.type === 'stun')
         ) {
-          setIsMonsterAttacking(false);
+          setMonsterStrike(null);
           return;
         }
         const mon = currentMonsterRef.current;
         const calc = combatCalcRef.current;
-        const monsterDmg = Math.floor(Math.max(1, mon.atk - calc.totalDef * 0.35));
+        const hit = splitMonsterDamage(mon.atk, calc.totalDef, carry);
+        carry = hit.carry;
+        const monsterDmg = hit.damage;
 
-        setIsPlayerHit(true);
         addDamageNumberRef.current(monsterDmg, false, true);
+        if (!monsterDmg) return;
+        setIsPlayerHit(true);
 
         setSaveData((prev) => {
           const nextHp = Math.max(0, prev.stats.currentHp - monsterDmg);
@@ -2151,12 +2160,15 @@ export const App: React.FC = () => {
           };
         });
 
-        setTimeout(() => setIsMonsterAttacking(false), 150);
         setTimeout(() => setIsPlayerHit(false), 220);
-      }, 120);
+      }, MONSTER_CONTACT_MS);
     }, 100);
 
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(contactTimer);
+      clearTimeout(recoveryTimer);
+    };
   }, []);
 
   // --- Boss Battle Timer (30s, safely paused while in DungeonMode) ---
@@ -3697,7 +3709,7 @@ export const App: React.FC = () => {
           activePet={activePet}
           equippedWeapon={equipped.weapon}
           isPlayerAttacking={isPlayerAttacking}
-          isMonsterAttacking={isMonsterAttacking}
+          monsterStrikeStart={monsterStrike?.id === currentMonster.id ? monsterStrike.start : 0}
           isPlayerHit={isPlayerHit}
           isMonsterHit={isMonsterHit}
           isMonsterDefeated={isMonsterDefeated}

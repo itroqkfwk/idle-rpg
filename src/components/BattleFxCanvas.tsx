@@ -1,3 +1,4 @@
+import { drawMonsterStrike } from '../utils/monsterStrikeFx';
 import { combatFxFace, createCombatFx, getCombatFxDesign, skillVisualTiming } from '../utils/combatChoreographyFx';
 import React, { useEffect, useRef } from 'react';
 import { SkillEffectType, CharacterClassId, EquipmentRarity, BossPatternType, BossPatternVfxEvent } from '../types/game';
@@ -3537,6 +3538,12 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
           ctx.fill();
         }
         ctx.restore();
+      }
+
+      const attacker = combatAnchorRegistry.getMonsterAnchors();
+      if (attacker?.strike && canvasRectRef.current) {
+        const target = combatAnchorRegistry.getHeroAnchors();
+        if (target) drawMonsterStrike(ctx, attacker, target, canvasRectRef.current);
       }
 
       const cast = authoredCast.current;

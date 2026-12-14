@@ -1,3 +1,5 @@
+import { makeStrikeRenderer, strikeFor, poseAt } from '../utils/monsterStrikeMesh';
+import { MONSTER_ATTACK_DURATION } from '../utils/monsterAttack';
 import React, { useEffect, useRef, useState } from 'react';
 import { BossPatternType, Monster } from '../types/game';
 import {
@@ -23,6 +25,7 @@ import {
 interface MonsterSkeletalRigProps {
   monster: Pick<Monster, 'id' | 'name' | 'isBoss' | 'element'>;
   animState: MonsterRigState;
+  strikeStart?: number;
   bossPhase?: 1 | 2;
   bossPattern?: BossPatternType | null;
   isFrozen?: boolean;
@@ -107,6 +110,7 @@ export const MonsterSkeletalRig: React.FC<MonsterSkeletalRigProps> = ({
   monster,
   animState,
   bossPhase = 1,
+  strikeStart = 0,
   bossPattern = null,
   isFrozen = false,
   isBurning = false,
@@ -130,6 +134,9 @@ export const MonsterSkeletalRig: React.FC<MonsterSkeletalRigProps> = ({
 
   const hostRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const meshRef = useRef<HTMLCanvasElement>(null);
+  const strikeRef = useRef(strikeStart);
+  strikeRef.current = strikeStart;
   const atlasRef = useRef<PackedRigAtlas | null>(isOriginalArt ? null : getCachedMonsterAtlas(rigId));
   const [assetsReady, setAssetsReady] = useState<boolean>(isOriginalArt ? true : Boolean(atlasRef.current));
   const cachedRectRef = useRef<{ left: number; top: number; width: number; height: number } | null>(null);
@@ -262,7 +269,33 @@ export const MonsterSkeletalRig: React.FC<MonsterSkeletalRigProps> = ({
 
     timerRef.current.lastFrameTime = performance.now();
 
+    const img = isOriginalArt && isMainBattleMonster ? hostRef.current as HTMLImageElement : null;
+    const mesh = meshRef.current;
+    const design = strikeFor(resolvedSrc);
+    let renderer: ReturnType<typeof makeStrikeRenderer>;
+    let visible = false;
+    let previousStrike = 0;
+    let wasStriking = false;
     const onTick = (now: number) => {
+      const start = strikeRef.current;
+      const elapsed = Date.now() - start;
+      const striking = start > 0 && elapsed >= 0 && elapsed < MONSTER_ATTACK_DURATION;
+      if (img && mesh && (striking || visible)) {
+        if (striking && previousStrike !== start) {
+          previousStrike = start;
+          // Match object-fit: contain, with room around the art for the swing.
+          const size = Math.min(img.offsetWidth, img.offsetHeight);
+          mesh.style.width = mesh.style.height = size * 1.25 + 'px';
+          mesh.style.bottom = ((img.offsetHeight - size * 1.25) / 2) + 'px';
+          renderer ??= makeStrikeRenderer(mesh);
+        }
+        const shown = !!(striking && renderer?.draw(img, design, poseAt(elapsed, design.style)));
+        if (visible !== shown) {
+          img.style.visibility = shown ? 'hidden' : '';
+          mesh.hidden = !shown;
+          visible = shown;
+        }
+      }
       const s = stateRef.current;
       const curSpec = MONSTER_RIG_SPECS[s.rigId];
       const timer = timerRef.current;
@@ -288,9 +321,10 @@ export const MonsterSkeletalRig: React.FC<MonsterSkeletalRigProps> = ({
         : Math.min(1, timer.elapsedMs / Math.max(1, meta.durationMs));
 
       const signature = `${key}:${Math.round(normT * 240)}:${s.isFrozen ? 1 : 0}:${s.isBurning ? 1 : 0}:${s.bossPhase}`;
-      if ((s.paused || s.isHitStop) && timer.lastSignature === signature) {
+      if (!striking && !wasStriking && (s.paused || s.isHitStop) && timer.lastSignature === signature) {
         return;
       }
+      wasStriking = striking;
       timer.lastSignature = signature;
 
       const pose = evaluateMonsterClipPose(curSpec.archetype, clipId, normT, {
@@ -402,6 +436,7 @@ export const MonsterSkeletalRig: React.FC<MonsterSkeletalRigProps> = ({
         });
         const clientPts: MonsterSceneAttachments = {
           updatedAt: now,
+          strike: striking ? { start, design } : undefined,
           monsterId: s.monsterId,
           archetype: curSpec.archetype,
           clipId,
@@ -423,6 +458,8 @@ export const MonsterSkeletalRig: React.FC<MonsterSkeletalRigProps> = ({
     const unsubscribe = animationClock.subscribe(isMainBattleMonster ? 1 : 4, onTick);
 
     return () => {
+      if (img) img.style.visibility = '';
+      if (mesh) mesh.hidden = true;
       cancelAnimationFrame(initRaf);
       unsubscribe();
       if (resizeObs) resizeObs.disconnect();
@@ -431,7 +468,7 @@ export const MonsterSkeletalRig: React.FC<MonsterSkeletalRigProps> = ({
       document.removeEventListener('visibilitychange', handleVisibility);
       combatAnchorRegistry.clearMonsterAnchors(resolvedScene);
     };
-  }, [rigId, replayToken, isMainBattleMonster, resolvedScene, isOriginalArt]);
+  }, [rigId, replayToken, isMainBattleMonster, resolvedScene, isOriginalArt, resolvedSrc]);
 
   const activeClipId = resolveMonsterClipId(animState);
 
@@ -455,6 +492,10 @@ export const MonsterSkeletalRig: React.FC<MonsterSkeletalRigProps> = ({
           data-scene-context={resolvedScene}
           draggable={false}
         />
+        {/* 400px artwork with 50px margins, aligned to whole pixels. */}
+        {isMainBattleMonster && <canvas ref={meshRef} width={500} height={500} hidden
+          className="monster-strike-mesh" aria-hidden="true"
+          style={{position:'absolute', left:'50%', transform:'translateX(-50%)', pointerEvents:'none'}} />}
       </div>
     );
   }
