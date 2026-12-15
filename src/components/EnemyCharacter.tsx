@@ -356,7 +356,7 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
           ) : (
             <span className="enemy-lvl-badge">MONSTER</span>
           )}
-          <span className="enemy-name-text">{monster.name}</span>
+          <span className="enemy-name-text">{monster.name.replace(/\s*\[BOSS\]$/i, "")}</span>
         </div>
 
         <div className={`combatant-hp-track ${isBoss ? 'boss-hp-track' : ''}`}>
@@ -786,7 +786,7 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
           margin-bottom: 2px;
         }
         @media (max-width: 767px) {
-          .monster-damage-anchor-layer:has(> :nth-child(3)) .monster-dmg-pop:not(:last-child) {
+          :where(.monster-damage-anchor-layer:has(> :nth-child(3))) .monster-dmg-pop:not(:last-child) {
             display: flex;
             align-items: center;
             gap: 5px;

@@ -21,7 +21,7 @@ try {
   await page.waitForFunction(() => window.__applyCombatTestPreset);
   await page.evaluate(() => window.__applyCombatTestPreset('warrior'));
   await page.locator('.nav-dock-item').first().waitFor();
-  for (const [width, height] of [[320,640], [360,800], [390,844], [600,880], [768,768], [960,1080], [1180,710], [1280,900], [1920,1080]]) {
+  for (const [width, height] of [[320,568], [430,932], [768,1024], [1024,768], [1440,900], [360,800], [390,844], [600,880], [960,1080], [1180,710], [1280,900], [1920,1080]]) {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => {
       window.__v29TestHelpers.jumpToStage(4,10,true);
@@ -49,10 +49,22 @@ try {
           separate(hud,'.boss-alert-badge');
         }
         separate('.half-sheet-drawer','.nav-dock-container');
-        if (innerWidth >= 1180 && innerHeight >= 710) {
+        if (innerWidth >= 768 && innerHeight >= 710) {
           separate('.half-sheet-drawer','.enemy-slot');
           separate('.half-sheet-drawer','.skill-hud-container');
           separate('.nav-dock-container','.hero-slot');
+        }
+        if (document.querySelectorAll('.skill-hud-container [data-skill-art]').length !== 5) issues.push('skill art');
+        for (const item of document.querySelectorAll('.wallet-item-chip')) {
+          if (item.scrollWidth > item.clientWidth + 1) issues.push('wallet overflow');
+        }
+        for (const hit of document.querySelectorAll('.monster-dmg-pop')) {
+          const box = hit.getBoundingClientRect();
+          if (!box.width || !document.querySelector('[data-tab=adventure]')) continue;
+          for (const hud of ['.boss-alert-badge', '.battle-live-dps-hud', '.floating-quest-card']) {
+            const panel = bounds(hud);
+            if (panel && box.top < panel.bottom && box.right > panel.left && box.left < panel.right) issues.push([hud,'damage']);
+          }
         }
         return issues;
       });

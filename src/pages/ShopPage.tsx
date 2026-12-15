@@ -1,3 +1,4 @@
+import { Treasure } from '../components/Treasure';
 import React, { useState, useEffect } from 'react';
 import { Gift, Sparkles, Gem, Clock, X, Store, Info } from 'lucide-react';
 import { CharacterClassId } from '../types/game';
@@ -150,7 +151,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                   onClick={() => handleEquipSummon(1)}
                 >
                   <span>1회 소환</span>
-                  <span className="chest-price-text">💎 {GEM_CHEST_COST_1}</span>
+                  <span className="chest-price-text"><Treasure kind="gem" /> {GEM_CHEST_COST_1}</span>
                 </button>
                 <button
                   type="button"
@@ -160,7 +161,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                   onClick={() => handleEquipSummon(10)}
                 >
                   <span>10회 (-10%)</span>
-                  <span className="chest-price-text">💎 {GEM_CHEST_COST_10}</span>
+                  <span className="chest-price-text"><Treasure kind="gem" /> {GEM_CHEST_COST_10}</span>
                 </button>
               </div>
             </div>
@@ -286,7 +287,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
               onClick={handleGoldChest}
             >
               <span>1회 소환</span>
-              <span className="chest-price-text">🪙 {GOLD_CHEST_COST}</span>
+              <span className="chest-price-text"><Treasure kind="gold" /> {GOLD_CHEST_COST}</span>
             </button>
           </div>
 
@@ -320,7 +321,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                 }}
               >
                 <span>1회 소환</span>
-                <span className="chest-price-text">💎 100</span>
+                <span className="chest-price-text"><Treasure kind="gem" /> 100</span>
               </button>
               <button
                 type="button"
@@ -334,7 +335,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                 }}
               >
                 <span>10회 (-10%)</span>
-                <span className="chest-price-text">💎 900</span>
+                <span className="chest-price-text"><Treasure kind="gem" /> 900</span>
               </button>
             </div>
           </div>
@@ -348,7 +349,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
           </div>
           <div className="exchange-station-body">
             <div className="exchange-text-group">
-              <span className="exchange-ratio-text">🪙 2,000 골드 → 💎 50 보석</span>
+              <span className="exchange-ratio-text"><Treasure kind="gold" /> 2,000 골드 → <Treasure kind="gem" /> 50 보석</span>
               <span className="exchange-note">사냥 골드를 모아 보석으로 교환하세요</span>
             </div>
             <button

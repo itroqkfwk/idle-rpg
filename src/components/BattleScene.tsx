@@ -1,3 +1,4 @@
+import { Treasure } from '../components/Treasure';
 import { getCombatFxDesign } from '../utils/combatChoreographyFx';
 import React from 'react';
 import {
@@ -506,7 +507,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
         <div className="combatant-slot enemy-slot">
           {floatingGold && floatingGold.map((drop) => (
             <div key={drop.id} className="floating-gold-drop">
-              +{drop.gold.toLocaleString()} <span className="gold-coin-glyph">🪙</span>
+              +{drop.gold.toLocaleString()} <span className="gold-coin-glyph"><Treasure kind="gold" /></span>
             </div>
           ))}
           <EnemyCharacter

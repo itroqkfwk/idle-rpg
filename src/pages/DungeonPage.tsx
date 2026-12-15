@@ -1,3 +1,4 @@
+import { Treasure } from '../components/Treasure';
 import React, { useState } from 'react';
 import { DungeonId, DungeonSaveState } from '../types/game';
 import { DUNGEONS_DATA, DAILY_DUNGEON_TICKETS, getDungeonDifficultyConfig } from '../data/dungeons';
@@ -76,7 +77,7 @@ export const DungeonPage: React.FC<DungeonPageProps> = ({
               <div className="dungeon-stone-wallet">
                 <div className="stone-wallet-info">
                   <span className="stone-wallet-label">보유 장비 강화석</span>
-                  <span className="stone-wallet-val">🔷 {enhancementStones.toLocaleString()}개</span>
+                  <span className="stone-wallet-val"><Treasure kind="stone" /> {enhancementStones.toLocaleString()}개</span>
                 </div>
                 {onGoToEquipment && (
                   <button className="stone-use-link-btn" onClick={onGoToEquipment}>

@@ -1,3 +1,4 @@
+import { Treasure } from '../components/Treasure';
 import React, { useState, useMemo } from 'react';
 import { Equipment, EquipmentRarity, EquipmentSlot, ActiveTab } from '../types/game';
 import {
@@ -321,7 +322,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
             <div className="quick-summon-top">
               <div className="quick-summon-info">
                 <span className="quick-summon-title">
-                  ✨ 장비 소환 제단 (💎 보유: <strong>{gems.toLocaleString()}</strong>)
+                  ✨ 장비 소환 제단 (<Treasure kind="gem" /> 보유: <strong>{gems.toLocaleString()}</strong>)
                 </span>
                 <div className="quick-pity-dual-row" data-testid="equip-pity-indicator">
                   <div className="pity-mini-box">
@@ -362,7 +363,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                   }}
                 >
                   <span>1회 소환</span>
-                  <span className="quick-cost">💎 {EQUIPMENT_SUMMON_COST_1}</span>
+                  <span className="quick-cost"><Treasure kind="gem" /> {EQUIPMENT_SUMMON_COST_1}</span>
                 </button>
                 <button
                   type="button"
@@ -375,7 +376,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                   }}
                 >
                   <span>10회 연속</span>
-                  <span className="quick-cost">💎 {EQUIPMENT_SUMMON_COST_10}</span>
+                  <span className="quick-cost"><Treasure kind="gem" /> {EQUIPMENT_SUMMON_COST_10}</span>
                 </button>
               </div>
             </div>
@@ -504,7 +505,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                 fontWeight: 800,
               }}
             >
-              <span>🔷 강화석:</span>
+              <span><Treasure kind="stone" /> 강화석:</span>
               <strong style={{ color: '#ffffff' }}>{enhancementStones.toLocaleString()}개</strong>
             </div>
           </div>
@@ -951,11 +952,11 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                     <>
                       <div className="stone-status-item">
                         <span>필요 강화석</span>
-                        <strong data-testid="detail-req-stones">🔷 {reqStones}개</strong>
+                        <strong data-testid="detail-req-stones"><Treasure kind="stone" /> {reqStones}개</strong>
                       </div>
                       <div className="stone-status-item">
                         <span>보유 강화석</span>
-                        <strong data-testid="detail-cur-stones">🔷 {enhancementStones}개</strong>
+                        <strong data-testid="detail-cur-stones"><Treasure kind="stone" /> {enhancementStones}개</strong>
                       </div>
                       <div className="stone-status-item">
                         <span>돌파 가능 여부</span>
@@ -1042,7 +1043,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                 >
                   <ArrowUpRight size={15} />
                   <span>
-                    조각 장비 강화 (🪙 {getEquipmentUpgradeGoldCost(selectedItem.level, selectedItem.rarity).toLocaleString()} · 🧩{' '}
+                    조각 장비 강화 (<Treasure kind="gold" /> {getEquipmentUpgradeGoldCost(selectedItem.level, selectedItem.rarity).toLocaleString()} · 🧩{' '}
                     {getEquipmentPiecesRequired(selectedItem.level, selectedItem.rarity)}개)
                   </span>
                 </button>
@@ -1072,7 +1073,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                   >
                     <Sparkles size={15} />
                     <span>
-                      강화석 돌파 강화 (🔷 {getEquipmentUpgradeStoneCost(selectedItem.level, selectedItem.rarity)}개 소모 · 보유 {enhancementStones}개)
+                      강화석 돌파 강화 (<Treasure kind="stone" /> {getEquipmentUpgradeStoneCost(selectedItem.level, selectedItem.rarity)}개 소모 · 보유 {enhancementStones}개)
                     </span>
                   </button>
                 )}

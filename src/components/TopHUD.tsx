@@ -1,3 +1,4 @@
+import { Treasure } from '../components/Treasure';
 import React from 'react';
 import { CharacterStats, StageState, CharacterClassId, PromotionId, ActiveDungeonRun, ActiveTab } from '../types/game';
 import { Settings, BookOpen, ScrollText, Swords } from 'lucide-react';
@@ -183,7 +184,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
           onClick={() => onNavigateTab?.('hero')}
           title={`보유 골드: ${stats.gold.toLocaleString()} (클릭 시 영웅 스탯 강화)`}
         >
-          <span className="currency-icon">🪙</span>
+          <span className="currency-icon"><Treasure kind="gold" /></span>
           <span className="currency-val">{formatNumber(stats.gold)}</span>
         </div>
 
@@ -194,7 +195,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
           onClick={() => onNavigateTab?.('shop')}
           title={`보유 보석: ${stats.gems.toLocaleString()} (클릭 시 상점·소환 이동)`}
         >
-          <span className="currency-icon">💎</span>
+          <span className="currency-icon"><Treasure kind="gem" /></span>
           <span className="currency-val">{formatNumber(stats.gems)}</span>
         </div>
 
@@ -205,7 +206,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
           onClick={() => onNavigateTab?.('equipment')}
           title={`보유 장비 강화석: ${enhancementStones.toLocaleString()}개 (클릭 시 장비 돌파 이동)`}
         >
-          <span className="currency-icon">🔷</span>
+          <span className="currency-icon"><Treasure kind="stone" /></span>
           <span className="currency-val">{formatNumber(enhancementStones)}</span>
         </div>
 

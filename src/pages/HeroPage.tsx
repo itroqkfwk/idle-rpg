@@ -1,3 +1,4 @@
+import { Treasure } from '../components/Treasure';
 import React, { useState } from 'react';
 import { CharacterStats, Equipment, Pet, Skill, CharacterClassId, PromotionId, StageState, PrestigeUpgrades, ActiveTab } from '../types/game';
 import { Sparkles, Shield, Zap, Heart, Swords, X, Wand2, Plus, Check, Crown, ArrowRight, Layers, ChevronsUp, Coins, Lock, RefreshCw, Info } from 'lucide-react';
@@ -376,11 +377,11 @@ export const HeroPage: React.FC<HeroPageProps> = ({
               <div className="growth-wallet-row">
                 <div className="wallet-item-chip gold-chip">
                   <span>보유 골드</span>
-                  <strong>🪙 {stats.gold.toLocaleString()}</strong>
+                  <strong><Treasure kind="gold" /> {stats.gold.toLocaleString()}</strong>
                 </div>
                 <div className="wallet-item-chip stone-chip">
                   <span>강화석</span>
-                  <strong>🔷 {enhancementStones.toLocaleString()}</strong>
+                  <strong><Treasure kind="stone" /> {enhancementStones.toLocaleString()}</strong>
                 </div>
                 <div className="wallet-item-chip stardust-chip">
                   <span>별가루</span>
@@ -527,12 +528,12 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                         onClick={() => handleUpgrade('atk', atkInfo.count)}
                       >
                         <span className="buy-count-label">+{atkInfo.count} 레벨 (+{deltaAtk} ATK)</span>
-                        <span className="buy-cost-label">🪙 {atkInfo.cost.toLocaleString()}</span>
+                        <span className="buy-cost-label"><Treasure kind="gold" /> {atkInfo.cost.toLocaleString()}</span>
                       </button>
                     </div>
                     {!atkInfo.canAfford && (
                       <div className="upgrade-shortage-bar">
-                        <span className="shortage-amount-txt">🪙 {shortageAtk.toLocaleString()} 골드 부족</span>
+                        <span className="shortage-amount-txt"><Treasure kind="gold" /> {shortageAtk.toLocaleString()} 골드 부족</span>
                         <div className="shortage-links-group">
                           <button
                             className="shortage-go-btn"
@@ -597,12 +598,12 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                         onClick={() => handleUpgrade('hp', hpInfo.count)}
                       >
                         <span className="buy-count-label">+{hpInfo.count} 레벨 (+{deltaHp} HP)</span>
-                        <span className="buy-cost-label">🪙 {hpInfo.cost.toLocaleString()}</span>
+                        <span className="buy-cost-label"><Treasure kind="gold" /> {hpInfo.cost.toLocaleString()}</span>
                       </button>
                     </div>
                     {!hpInfo.canAfford && (
                       <div className="upgrade-shortage-bar">
-                        <span className="shortage-amount-txt">🪙 {shortageHp.toLocaleString()} 골드 부족</span>
+                        <span className="shortage-amount-txt"><Treasure kind="gold" /> {shortageHp.toLocaleString()} 골드 부족</span>
                         <div className="shortage-links-group">
                           <button
                             className="shortage-go-btn"
@@ -667,12 +668,12 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                         onClick={() => handleUpgrade('def', defInfo.count)}
                       >
                         <span className="buy-count-label">+{defInfo.count} 레벨 (+{deltaDef} DEF)</span>
-                        <span className="buy-cost-label">🪙 {defInfo.cost.toLocaleString()}</span>
+                        <span className="buy-cost-label"><Treasure kind="gold" /> {defInfo.cost.toLocaleString()}</span>
                       </button>
                     </div>
                     {!defInfo.canAfford && (
                       <div className="upgrade-shortage-bar">
-                        <span className="shortage-amount-txt">🪙 {shortageDef.toLocaleString()} 골드 부족</span>
+                        <span className="shortage-amount-txt"><Treasure kind="gold" /> {shortageDef.toLocaleString()} 골드 부족</span>
                         <div className="shortage-links-group">
                           <button
                             className="shortage-go-btn"
@@ -1123,7 +1124,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                       {reqGoldMet ? '✓' : '✗'}
                     </span>
                     <span className="check-text">
-                      10,000 골드 보유 (현재: {stats.gold.toLocaleString()} 🪙)
+                      10,000 골드 보유 (현재: {stats.gold.toLocaleString()} <Treasure kind="gold" />)
                     </span>
                   </div>
                   <div className="checklist-item-row">

@@ -1877,7 +1877,7 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
   // Trigger Contact Impact Sparks on Monster Hit
   // ==========================================
   useEffect(() => {
-    if (!isMonsterHit || isMonsterDefeated) return;
+    if (!isMonsterHit || isMonsterDefeated || castingSkillId) return;
     const { monsterX, monsterY, groundY } = getAnchors();
     const count = classId === 'warrior' ? 16 : 12;
     const color = classId === 'warrior' ? '#fbbf24' : '#38bdf8';
@@ -2180,7 +2180,7 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
       }
       const targetW = Math.round(rect.width);
       const targetH = Math.round(rect.height);
-      compact = window.innerWidth <= 500;
+      compact = window.innerWidth <= 767;
       hudBottom = compact
         ? canvas.closest('.mobile-frame')?.querySelector('.game-top-hud')?.getBoundingClientRect().bottom ?? 0
         : 0;
@@ -2938,6 +2938,11 @@ export const BattleFxCanvas: React.FC<BattleFxCanvasProps> = ({
         ctx.save();
         ctx.translate(slash.x, slash.y);
         ctx.rotate(slash.rotation);
+        // Basic combo arcs use desktop radii. Scale about the actual strike anchor.
+        if (compact && slash.id.startsWith('w_basic')) {
+          const factor = canvas.height <= 700 ? .54 : .77;
+          ctx.scale(factor, factor);
+        }
 
         // Outer Soft Halo Pass (Additive Lighter without shadowBlur cost)
         ctx.globalAlpha = alpha * 0.28;
