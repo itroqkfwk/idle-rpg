@@ -117,11 +117,46 @@ export function getSkillElementMeta(effectType: SkillEffectType | string): Skill
   }
 }
 
+// Row-major cells. Two sword skills reuse effects but have distinct illustrations.
+const skillArt = new Map<string, React.CSSProperties>();
+const skillSheets = {
+  knight: [
+    'power_slash', 'double_slash', 'sword_wave', 'whirlwind',
+    'shield_bash', 'blade_storm', 'ground_breaker', 'blood_thirst',
+    'execution', 'flame_sword', 'iron_fortress', 'phantom_blade',
+    'heavenly_blade', 'ragnarok_cleave', 'wind_blade', 'meteor_slash',
+  ],
+  mage: [
+    'magic_missile', 'fireball', 'ice_spear', 'chain_lightning',
+    'blizzard', 'arcane_orb', 'thunder_strike', 'frost_nova',
+    'flame_pillar', 'gravity_well', 'mana_burst', 'arcane_familiar',
+    'astral_cataclysm', 'absolute_zero', 'meteor', 'arcane_storm',
+  ],
+};
+for (const [sheet, ids] of Object.entries(skillSheets)) {
+  ids.forEach((id, i) => skillArt.set(id, {
+    backgroundImage: `url("./assets/${sheet}-skills.webp")`,
+    backgroundPosition: `${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%`,
+  }));
+}
+
 export const SkillEmblem: React.FC<{
   effectType: SkillEffectType | string;
+  skillId?: string;
   size?: number;
   className?: string;
-}> = ({ effectType, size = 34, className = '' }) => {
+}> = ({ skillId, effectType, size = 34, className = '' }) => {
+  const art = skillArt.get(skillId ?? effectType);
+  if (art) {
+    return (
+      <span
+        aria-hidden="true"
+        data-skill-art={skillId ?? effectType}
+        className={`rpg-skill-emblem painted-emblem ${className}`.trim()}
+        style={{ ...art, '--emblem-size': size + 'px' } as React.CSSProperties}
+      />
+    );
+  }
   const meta = getSkillElementMeta(effectType);
   const uid = `sk_${effectType}`;
 

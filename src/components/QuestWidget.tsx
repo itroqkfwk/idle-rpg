@@ -147,13 +147,13 @@ export const QuestWidget: React.FC<QuestWidgetProps> = ({
               <span>제 {stage.chapter} 장</span>
               <svg viewBox="0 0 320 72" role="img" aria-label={`현재 위치 ${stage.stage} / 10`}>
                 <polyline points={trail.map(point => point.join(',')).join(' ')}
-                  fill="none" stroke="#88502d" strokeWidth="2" strokeDasharray="3 3" />
+                  fill="none" stroke="#eab96b" strokeWidth="2" strokeDasharray="3 3" />
                 {trail.map(([x, y], i) => {
                   const here = i + 1 === stage.stage;
                   return <g key={i} transform={`translate(${x} ${y})`}>
                     {here && <circle r="15" fill="#ffcf51" stroke="#873d20" />}
-                    <circle r={here ? 12 : 10} fill={here ? '#9c3020' : i < stage.stage ? '#27625a' : '#ffebbe'} stroke="#783d1f" />
-                    <text textAnchor="middle" y="4" fontSize="11" fontWeight="900" fill={i < stage.stage ? '#fff8dc' : '#69351c'}>{i + 1}</text>
+                    <circle r={here ? 12 : 10} fill={here ? '#9c3020' : i < stage.stage ? '#27625a' : '#1f273b'} stroke="#e4b262" />
+                    <text textAnchor="middle" y="4" fontSize="11" fontWeight="900" fill="#fff4c7">{i + 1}</text>
                   </g>;
                 })}
               </svg>

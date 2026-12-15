@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="44" viewBox="0 0 240 44">
+ <defs>
+  <linearGradient id="metal" x2="0" y2="1">
+   <stop stop-color="#fffacf"/><stop offset=".32" stop-color="#b46a2a"/><stop offset=".47" stop-color="#ffe08c"/><stop offset=".7" stop-color="#83411d"/><stop offset="1" stop-color="#f3b95e"/>
+  </linearGradient>
+  <radialGradient id="flare"><stop stop-color="#fffde4"/><stop offset=".2" stop-color="#ffb33c"/><stop offset="1" stop-color="#f97b02" stop-opacity="0"/></radialGradient>
+  <g id="wing" fill="url(#metal)" stroke="#482516" stroke-width=".7">
+   <path d="M1 17 62 15 83 9 99 15 113 14 117 26 91 23 83 19 59 19Z"/>
+   <path d="M47 24Q73 22 78 16L100 21 105 28 80 20Q66 27 47 24Z"/>
+   <path d="M82 27Q98 26 109 21L118 35Q108 34 106 27L96 30Z"/>
+   <path d="m76 17 10-6 12 6-12 4Z" fill="#613219"/>
+   <path d="m81 17 5-3 6 3-6 2Z" fill="#fff1a1"/>
+  </g>
+ </defs>
+ <use href="#wing"/><use href="#wing" transform="translate(240) scale(-1 1)"/>
+ <path d="m120 2 7 10 14 5-12 9-9 16-9-16-12-9 14-5Z" fill="url(#metal)" stroke="#4c2711"/>
+ <path d="m120 7 11 11-11 15-11-15Z" fill="#924710" stroke="#fff8be" stroke-width="1.6"/>
+ <ellipse cx="120" cy="18" rx="41" ry="17" fill="url(#flare)"/>
+ <path d="m120 0 3 15 24 3-24 2-3 16-3-16-24-2 24-3Z" fill="#fffde1"/>
+</svg>

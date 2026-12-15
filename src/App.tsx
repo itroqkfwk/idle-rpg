@@ -3683,6 +3683,10 @@ export const App: React.FC = () => {
     <div className="mobile-frame" data-tab={activeTab}>
       {/* 1. Floating Top Game Crest & HUD */}
       <TopHUD
+        combatPower={combatCalculations.combatPower}
+        onMissions={() => setShowMissionModal(true)}
+        onCodex={() => setShowMonsterCodex(true)}
+        hasRewards={claimableMissionsCount > 0}
         stats={stats}
         maxHp={combatCalculations.totalMaxHp}
         stage={stage}

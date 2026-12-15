@@ -189,24 +189,28 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
     <div className={`battle-environment-root ${isBossFight ? 'boss-battle-mode' : ''}`} data-chapter={stageEnv.chapter}>
       {/* 🌲 Dynamic 2D Painted Environment Panorama Backdrop */}
       <div className="battle-bg-container">
-        <img
-          key={stageEnv.bgImage}
-          src={stageEnv.bgImage}
-          alt={stageEnv.areaName}
-          className="battle-bg-image"
-          decoding="async"
-          draggable={false}
-        />
+        <picture>
+          {stageEnv.chapter === 4 && (
+            <source media="(max-aspect-ratio: 4/5)" srcSet="./assets/moonfall-portrait.webp" />
+          )}
+          <img
+            key={stageEnv.bgImage}
+            src={stageEnv.bgImage}
+            alt={stageEnv.areaName}
+            className="battle-bg-image"
+            decoding="async"
+            draggable={false}
+          />
+        </picture>
 
         {/* ☀️ Dynamic Sunlight / Mystic Fog Streaming Overlay */}
         <div className="god-rays-overlay" style={{ background: stageEnv.fogGradient }} />
 
         {/* 🍃 Ambient Leaves / Orbs / Embers rendered via GPU Canvas in BattleFxCanvas */}
 
-        {/* 🌙 Chapter 4 Moonlit Marsh Sky Crescent & Mist Atmosphere */}
+        {/* 🌙 Chapter 4 Moonlit Marsh Mist Atmosphere */}
         {stageEnv.ambientParticleType === 'marsh_mist' && (
           <div className="marsh-atmosphere-layer" aria-hidden="true">
-            <div className="marsh-crescent-moon" />
             <div className="marsh-mist-band mist-band-1" />
             <div className="marsh-mist-band mist-band-2" />
           </div>
@@ -670,17 +674,6 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
           pointer-events: none;
           z-index: 2;
           overflow: hidden;
-        }
-        .marsh-crescent-moon {
-          position: absolute;
-          top: 14%;
-          right: 18%;
-          width: 46px;
-          height: 46px;
-          border-radius: 50%;
-          box-shadow: -11px 6px 0 3px rgba(224, 231, 255, 0.78), -14px 8px 26px rgba(129, 140, 248, 0.55);
-          transform: rotate(-18deg);
-          opacity: 0.86;
         }
         .marsh-mist-band {
           position: absolute;

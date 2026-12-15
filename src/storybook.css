@@ -1,9 +1,9 @@
 /* Shared trim for the field, journal, and portal windows. */
 :root {
-  --oak: #612f1d url('./oak.svg') repeat;
+  --enamel: linear-gradient(#24314a,#0b1424 46%,#060b16 70%,#172338);
   --brass: #dbac60;
   --vellum: #ffe9b3;
-  --trim: 0 0 0 2px #381c16, inset 0 0 0 2px #6a3923, inset 0 0 0 3px #f6c37566, 0 6px 12px #190e0866;
+  --trim: 0 0 0 2px #150f0b, inset 0 0 0 2px #4e3524, inset 0 0 0 3px #f6c37544, 0 5px 12px #020615a6;
   --book: "Batang", "바탕", "Noto Serif KR", serif;
 }
 .game-floating-dock-nav {
@@ -17,7 +17,7 @@
   border: 1px solid var(--brass);
   border-radius: 10px;
   box-shadow: var(--trim);
-  background: var(--oak);
+  background: var(--enamel);
 }
 .nav-dock-item {
   display: grid;
@@ -73,26 +73,26 @@
 
 .mobile-frame .game-top-hud, .mobile-frame .drawer-header,
 .game-portal-backdrop :is(.codex-modal-header,.mission-modal-header) {
-  background: var(--oak);
+  background: var(--enamel);
   border: 1px solid var(--brass);
   border-radius: 8px;
   box-shadow: var(--trim);
 }
 .mobile-frame :is(.profile-capsule-btn,.stage-capsule-badge,.currency-pill,.settings-circle-btn) {
-  background: #321a16cc;
+  background: #060c1be8;
   border-color: #dcac617d;
   box-shadow: inset 0 2px 4px #1e0e0b99;
   border-radius: 6px;
 }
 .mobile-frame .stage-capsule-badge {
-  background: linear-gradient(#214e50,#103139);
+  background: linear-gradient(#123358,#080f21);
   border-color: #ebb864;
   color: var(--vellum);
 }
 .mobile-frame :is(.skill-hud-container,.battle-live-dps-hud,.floating-quest-card,.battle-cp-delta-chip) {
   border: 1px solid #e7b861;
   border-radius: 8px;
-  background: linear-gradient(#40291ef5,#241a18f5);
+  background: linear-gradient(#19283cf7,#060b15f7);
   box-shadow: var(--trim);
 }
 .mobile-frame .rpg-skill-slot { border-radius: 5px; }
@@ -100,7 +100,7 @@
 .mobile-frame .quest-pc-footer { flex-wrap: wrap; row-gap: 6px; }
 .mobile-frame :is(.quest-pc-badge-lbl,.quest-title-text,.quest-pc-title,.profile-lvl-tag) { color: var(--vellum); }
 .mobile-frame :is(.quest-mission-entry-btn,.quest-codex-entry-btn) {
-  background: #235155;
+  background: #182740;
   border-color: #bba163;
   color: #fff2c4;
   border-radius: 5px;
@@ -108,7 +108,7 @@
 .mobile-frame .quest-mission-entry-btn.has-claimable { background: #933828; }
 .mobile-frame .half-sheet-drawer,
 .game-portal-backdrop > :is(.modal-content,.mission-modal-panel,.codex-modal-panel,.prestige-modal-content) {
-  background: linear-gradient(110deg,#36271f,#251c1b 65%,#31231d);
+  background: linear-gradient(110deg,#18263b,#090e1d 65%,#101c30);
   border: 2px solid var(--brass);
   border-radius: 11px;
   box-shadow: var(--trim), 0 16px 36px #190e0877;
@@ -132,26 +132,26 @@
   border-radius: 6px;
   flex-shrink: 0;
 }
-.mobile-frame .drawer-content { scrollbar-color: #ad8047 #241918; scrollbar-width: thin; }
+.mobile-frame .drawer-content { scrollbar-color: #ad8047 #0a1322; scrollbar-width: thin; }
 .drawer-content > * { flex-shrink: 0; }
 .mobile-frame :is(.parchment-panel,.hero-growth-goal-card,.stat-card-glass,.equip-control-action-bar,.dungeon-header-card,.paperdoll-container,.hero-subtabs-nav,.merchant-encounter-banner),
 .game-portal-backdrop :is(.settings-option-item,.mission-card:not(.card-claimable)) {
   border-radius: 6px;
   border-color: #b589535c;
-  background: #211918b8;
+  background: #101727d9;
 }
 .mobile-frame :is(.combat-power-banner,.equip-quick-summon-card,.pet-showcase-pedestal,.dungeon-item-card) {
   border-radius: 7px;
   border-color: #b6894c;
 }
 .mobile-frame .hero-subtab-btn.subtab-active {
-  background: linear-gradient(#35615a,#164143);
+  background: linear-gradient(#a4641b,#47250e);
   border-color: var(--brass);
   border-radius: 5px;
   color: var(--vellum);
 }
 .mobile-frame .btn-game, .game-portal-backdrop .btn-game { border-radius: 6px; }
-.game-portal-backdrop { background: #170e0ac2; }
+.game-portal-backdrop { background: #020616b5; }
 
 .mobile-frame .battle-bottom-floating-bar { bottom: 154px; width: max-content; }
 .mobile-frame .battle-cp-delta-chip { top: 160px; }
@@ -217,8 +217,8 @@
 .mobile-frame .drawer-title > span { white-space: nowrap; }
 .mobile-frame .drawer-title-icon { border-radius: 0; }
 .game-portal-backdrop .mission-modal-sub { color: #ffe3af; }
-.game-portal-backdrop .mission-toolbar { background: #221817; }
-.game-portal-backdrop .mission-tab-btn.tab-active { background: #24625b; color: #ffedc9; }
+.game-portal-backdrop .mission-toolbar { background: #0d1726; }
+.game-portal-backdrop .mission-tab-btn.tab-active { background: #854919; color: #ffedc9; }
 .game-portal-backdrop .mission-card { padding: 10px; gap: 6px; }
 .game-portal-backdrop .mission-card-count { flex-shrink: 0; }
 .game-portal-backdrop .mission-list-scroll { padding-inline: 10px; }
@@ -266,7 +266,7 @@
   .mobile-frame .profile-capsule-btn,.mobile-frame .currencies-right-cluster {
     justify-self: start;
     border-radius: 8px;
-    background: var(--oak);
+    background: var(--enamel);
     box-shadow: var(--trim);
     border: 1px solid var(--brass);
     padding: 6px 12px;
@@ -286,12 +286,12 @@
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
-    background: radial-gradient(ellipse at center,#ffefc5,#edce93 72%,#c99253);
+    background: radial-gradient(ellipse at center,#203955,#0b1325 80%);
     border-radius: 4px;
-    box-shadow: inset 0 0 0 2px #f4d59a, inset 0 0 0 3px #955524;
+    box-shadow: inset 0 0 0 1px #936d38;
     padding: 11px 11px 5px;
     font: bold 15px var(--book);
-    color: #582c19;
+    color: var(--vellum);
     margin: 0 -5px 5px;
   }
   .travel-map span { font-size: 12px; }
@@ -338,7 +338,7 @@
 }
 .class-select-screen-root .class-select-backdrop { background: none; }
 .class-select-screen-root .class-select-crest {
-  background: var(--oak);
+  background: var(--enamel);
   color: var(--vellum);
   border-radius: 5px;
   box-shadow: var(--trim);
@@ -359,22 +359,281 @@
 /* Recessed shelves and brass edging inside the journal. */
 .mobile-frame :is(.collection-summary-card,.combat-power-banner,.equip-quick-summon-card,.pet-showcase-pedestal),
 .game-portal-backdrop :is(.codex-detail-card,.codex-bonus-summary-bar,.stats-box-section) {
-  background: linear-gradient(125deg,#2b4140,#172827 78%);
+  background: linear-gradient(125deg,#20334b,#0b1221 78%);
   border-color: #bd9056;
   border-radius: 6px;
   box-shadow: inset 0 0 0 2px #1b1612, inset 0 0 0 3px #ba905344;
 }
 .mobile-frame :is(.paperdoll-slot.slot-empty,.pity-mini-box,.collection-stat-chip,.wallet-item-chip),
 .game-portal-backdrop :is(.codex-card:not(.selected),.codex-card-img-box) {
-  background: #231814b8;
+  background: #050910bc;
   border-color: #927149;
   border-radius: 5px;
 }
 .game-portal-backdrop .codex-card.selected {
-  background: #16403c;
+  background: #223452;
   border-color: var(--brass);
 }
 .mobile-frame .hero-exp-mini-bar, .mobile-frame .collection-progress-bar-track {
   background-color: #160d0a;
   box-shadow: 0 0 0 1px #ac884e77;
+}
+
+/* Moonlit court. The metal corners keep their scale across window sizes. */
+:root {
+  --gilt: linear-gradient(110deg,#73401a,#ffd990 18%,#96602a 32%,#ffedaf 48%,#ba7528 62%,#783d17 84%,#ffce77);
+  --inlay: linear-gradient(#1c2940,#080e1b 48%,#0c1422);
+}
+.nav-dock-container, .mobile-frame .stage-capsule-badge, .mobile-frame .profile-capsule-btn {
+  position: relative;
+}
+.nav-dock-container::before,
+.mobile-frame :is(.skill-hud-container,.half-sheet-drawer,.stage-capsule-badge,.floating-quest-card,.profile-capsule-btn)::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  z-index: 8;
+  pointer-events: none;
+  border: 18px solid transparent;
+  border-image: url('./royal-frame.svg') 65 / 18px;
+}
+.mobile-frame .half-sheet-drawer::before {
+  inset: -2px;
+  border-image-width: 39px;
+}
+.mobile-frame .half-sheet-drawer::after, .mobile-frame .stage-capsule-badge::after,
+.mobile-frame .skill-hud-container::after, .nav-dock-container::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 9;
+  width: 108px;
+  height: 22px;
+  bottom: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: url('./sun-crest.svg') center / contain no-repeat;
+}
+.mobile-frame .half-sheet-drawer::after { width: 208px; height: 36px; bottom: -9px; }
+.mobile-frame .half-sheet-drawer {
+  border-color: #f7cc78;
+  background: linear-gradient(100deg,#1a2f4c55,transparent 32%,#08122a66),linear-gradient(#121e32,#070d19 70%,#15253e);
+  box-shadow: 0 0 0 2px #331d11,0 0 0 3px #ca9350,0 8px 28px #000c,inset 0 0 20px #020510;
+}
+.mobile-frame .drawer-header, .game-portal-backdrop :is(.codex-modal-header,.mission-modal-header) {
+  background: radial-gradient(ellipse at 35% 100%,#9c3620a8,transparent 65%),linear-gradient(#6e2013,#3e120e 50%,#241016);
+  padding-inline: 17px;
+  border-bottom: 2px solid #dba454;
+  box-shadow: inset 0 3px 10px #ff952e4a, inset 0 -3px 6px #21060c;
+}
+.mobile-frame .drawer-header { min-height: 54px; }
+.mobile-frame .drawer-content { padding: 10px 16px 30px; gap: 8px; }
+.mobile-frame .drawer-title { gap: 8px; }
+.mobile-frame .drawer-close-btn,.game-portal-backdrop :is(.mission-close-btn,.codex-close-btn,.settings-close-icon-btn) {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #482411,0 0 0 3px #cb8a40,inset 0 0 6px #f69137;
+  background: radial-gradient(#8a2113,#380707);
+}
+.mobile-frame .drawer-close-btn svg { stroke-width: 3px; }
+.mobile-frame .hero-subtabs-nav { gap: 4px; padding: 3px; background: #060a13; }
+.mobile-frame .hero-subtab-btn {
+  background: var(--inlay);
+  border: 1px solid #45506a;
+  color: #d5deeb;
+  border-radius: 4px;
+}
+.mobile-frame .hero-subtab-btn.subtab-active, .nav-dock-item.nav-item-active {
+  background: radial-gradient(ellipse at 50% 110%,#eaa232,transparent 64%),linear-gradient(#894915,#401706 65%,#9d5815);
+  box-shadow: 0 0 9px #ef780970,inset 0 0 7px #fb9f29;
+  border-color: #ffdb7b;
+  color: #fff0b8;
+}
+.mobile-frame .hero-growth-goal-card,.mobile-frame .parchment-panel.upgrade-card-row,
+.mobile-frame .stat-card-glass,.mobile-frame .combat-power-banner {
+  background: linear-gradient(110deg,#23324a52,transparent 70%),linear-gradient(#142035,#080f1c);
+  border: 1px solid #8f7956;
+  box-shadow: inset 0 0 0 1px #030710, inset 0 1px 6px #6989bf26;
+}
+.mobile-frame .stat-card-glass { padding: 7px 9px; }
+.mobile-frame .stat-icon-wrapper,.mobile-frame .upgrade-icon-slot {
+  box-shadow: 0 0 0 1px #0f0904,0 0 0 2px #b18547,inset 0 0 8px #040817;
+  border-radius: 5px;
+}
+.mobile-frame .power-banner-val { color: #ffda87; text-shadow: 0 2px 4px #8f410c; }
+.mobile-frame .hero-switch-class-pill, .mobile-frame .floating-retreat-btn {
+  background: var(--inlay);
+  border: 1px solid #edbf6d;
+  color: var(--vellum);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #352619,0 3px 8px #0008;
+}
+.mobile-frame .upgrade-buy-btn:not(:disabled) {
+  border: 1px solid #ffdf90;
+  color: #fff6d6;
+  text-shadow: 0 1px 2px #290e03;
+  box-shadow: inset 0 1px #fff9, inset 0 -3px #11060566, 0 2px 4px #000c;
+}
+.mobile-frame .upgrade-buy-btn.btn-game-gold:not(:disabled) { background: linear-gradient(#e59821,#994a06 55%,#c66c0c); }
+.mobile-frame .upgrade-buy-btn.btn-game-green:not(:disabled) { background: linear-gradient(#2dba6c,#006436 55%,#07854f); }
+.mobile-frame .upgrade-buy-btn.btn-game-blue:not(:disabled) { background: linear-gradient(#3d97f2,#104a9b 55%,#2169be); }
+.nav-dock-container,.mobile-frame .skill-hud-container {
+  background: linear-gradient(100deg,#2a1b1e,#0e101e 33%,#090e1b 67%,#34211e);
+  border-color: #f7c374;
+  box-shadow: inset 0 0 0 2px #5e361e,inset 0 0 12px #000,0 3px 10px #010619;
+}
+.nav-dock-container::after { width: 64px; }
+.nav-dock-item { color: #f6db9c; }
+.nav-icon-container { filter: drop-shadow(0 2px 2px #030513); }
+.mobile-frame .rpg-skill-slot {
+  background: radial-gradient(ellipse at 50% 42%,#20365a,#070b16 72%);
+  border-color: #a47740;
+  box-shadow: inset 0 0 0 1px #271817;
+}
+.mobile-frame .awakening-skill-slot {
+  border-color: #ffc94e;
+  background: radial-gradient(#753a08,#1c0d05 82%);
+  box-shadow: inset 0 0 8px #fbac25b3,0 0 5px #f58d37;
+}
+.mobile-frame .slot-icon-container .rpg-skill-emblem { width: 31px; height: 31px; }
+.mobile-frame .skill-name-txt { color: #fff0cf; }
+.mobile-frame .skill-auto-mode-chip { z-index: 10; background: #063128; border-color: #eabc66; }
+.mobile-frame .combatant-hp-cluster {
+  border: 1px solid #927447;
+  background: linear-gradient(#131f32e8,#050a13eb);
+  border-radius: 7px;
+  box-shadow: 0 2px 5px #03071499;
+}
+.mobile-frame .is-boss-combatant .combatant-hp-cluster { border-color: #df7659; }
+.mobile-frame .combatant-hp-track { height: 6px; box-shadow: 0 0 0 1px #b79866; }
+.mobile-frame .profile-hp-fill { background: linear-gradient(#ff9980,#bd2017 55%,#750d0c); }
+.mobile-frame .profile-avatar-thumb {
+  background: radial-gradient(#3b5e7e,#0b1325);
+  box-shadow: 0 0 0 2px #56300d,0 0 0 3px #deb765,0 0 12px #dc762a;
+}
+.mobile-frame .avatar-img-crop { transform: scale(1.55) translateY(15%); }
+.mobile-frame .profile-capsule-btn { background: linear-gradient(120deg,#251a19,#0a111d 64%,#671a0d); }
+.mobile-frame .stage-capsule-badge { background: linear-gradient(#172c48,#050e1f 60%,#0a3351); }
+.mobile-frame .boss-stage-text { color: #ffda88; }
+.mobile-frame .boss-alert-badge { background: linear-gradient(#851618,#490716); border-color: #edb65c; }
+.mobile-frame .currency-pill { border: 1px solid #af854c; border-radius: 20px; }
+.profile-power,.hud-shortcut { display: none; }
+.mobile-frame .battle-bg-container picture { display: block; width: 100%; height: 100%; }
+.mobile-frame [data-chapter="4"] .battle-bg-image { object-position: 50% 72%; transform: none; }
+.mobile-frame [data-chapter="4"] .god-rays-overlay { opacity: .38; }
+.mobile-frame [data-chapter="4"] .combat-arena-stage { padding-bottom: max(199px,26.8vh); }
+.mobile-frame [data-chapter="4"] .boss-vignette-pulse { opacity: .28; }
+.mobile-frame .skill-hud-container::before { border-image-width: 24px; }
+@media (min-width: 768px) {
+  .mobile-frame .stage-capsule-badge::before { border-image-width: 25px; }
+  .mobile-frame .profile-capsule-btn { padding: 5px 19px 5px 9px; }
+  .mobile-frame .profile-avatar-thumb { width: 44px; height: 44px; }
+  .mobile-frame .stage-capsule-badge { min-width: 182px; }
+  .mobile-frame .skill-hud-container { padding-inline: 16px; }
+  .mobile-frame .rpg-skill-slot { width: 76px; }
+  .mobile-frame .slot-icon-container .rpg-skill-emblem { width: 38px; height: 38px; }
+  .mobile-frame .skill-auto-mode-chip { font-size: 10px; }
+  .mobile-frame .drawer-title { font-size: 20px; }
+  .mobile-frame .core-stats-deck { gap: 6px; }
+  .mobile-frame .stat-upgrade-list { gap: 6px; }
+  .mobile-frame .upgrade-card-row { padding: 8px 12px; }
+  .mobile-frame .drawer-content { gap: 7px; }
+}
+@media (min-width: 960px) {
+  .mobile-frame .profile-power { display: flex; align-items: center; gap: 5px; color: var(--vellum); font-size: 11px; font-weight: 800; }
+  .mobile-frame .profile-bars-stack { flex-direction: row; gap: 5px; }
+  .mobile-frame .profile-hp-track, .mobile-frame .profile-exp-track { width: 53px; }
+  .mobile-frame .profile-bar-pct { font-size: 8px; }
+  .mobile-frame .currencies-right-cluster { padding-inline: 0; border: 0; background: none; box-shadow: none; }
+  .mobile-frame .currency-pill { padding: 4px 10px; background: #050b18ed; }
+  .mobile-frame .currency-pill::after { content: "+"; font: bold 14px serif; color: #ffd77b; margin-left: 3px; }
+  .mobile-frame .settings-circle-btn, .hud-shortcut {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    position: relative;
+    border: 1px solid #c99b55;
+    border-radius: 50%;
+    color: #ffe1a0;
+    background: var(--inlay);
+    box-shadow: inset 0 0 0 2px #4d361d,0 2px 6px #0009;
+    cursor: pointer;
+  }
+  .mobile-frame .settings-circle-btn svg { color: #ffe1a0; width: 18px; height: 18px; }
+  .hud-shortcut:hover { border-color: white; filter: brightness(1.25); }
+  .hud-shortcut .nav-ruby-dot { right: 0; }
+}
+@media (min-width: 1180px) and (min-height: 710px) {
+  .nav-dock-container { padding: 8px 5px; }
+  .nav-dock-container::before { border-image-width: 34px; }
+  .nav-dock-item:not(:first-child) { border-top-color: #c095565c; }
+  .mobile-frame .skill-hud-container::before { border-image-width: 36px; }
+  .mobile-frame .skill-hud-container { padding: 8px 20px; }
+  .mobile-frame .skill-hud-container::after { width: 172px; height: 32px; bottom: -16px; }
+  .mobile-frame .rpg-skill-slot { height: 76px; width: 82px; }
+  .mobile-frame .slot-icon-container .rpg-skill-emblem { width: 44px; height: 44px; }
+  .mobile-frame .skill-name-txt { font-size: 10px; }
+  .mobile-frame .battle-bottom-floating-bar { bottom: 142px; }
+  .mobile-frame .battle-environment-root[data-chapter="4"] .combat-arena-stage { padding-bottom: 26.8vh; }
+  .mobile-frame .skill-auto-mode-chip { left: 26px; }
+}
+@media (max-width: 767px) {
+  .mobile-frame .game-top-hud { background: linear-gradient(#101826,#040c19eb); }
+  .mobile-frame .stage-capsule-badge::after,.mobile-frame .profile-capsule-btn::before { display: none; }
+  .mobile-frame .stage-capsule-badge::before { border-image-width: 12px; }
+  .mobile-frame .drawer-content { padding-inline: 10px; }
+  .mobile-frame .drawer-header { padding-inline: 12px; }
+  .mobile-frame .profile-avatar-thumb { width: 26px; height: 26px; }
+  .mobile-frame .skill-hud-container::after { width: 62px; bottom: -12px; }
+}
+.painted-emblem {
+  display: inline-block;
+  width: var(--emblem-size);
+  height: var(--emblem-size);
+  flex-shrink: 0;
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px #ae844a,0 1px 3px #0009;
+}
+.mobile-frame .slot-icon-container {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  z-index: 2;
+}
+.mobile-frame .slot-icon-container .painted-emblem {
+  width: 100%;
+  height: 100%;
+  box-shadow: none;
+  opacity: .92;
+}
+.mobile-frame .slot-icon-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#030611c7,transparent 34%,transparent 55%,#04050bfa 87%);
+  pointer-events: none;
+}
+.mobile-frame .rpg-skill-slot { display: flex; justify-content: space-between; }
+.mobile-frame .slot-empty { justify-content: center; }
+.mobile-frame .slot-level-text,.mobile-frame .skill-name-txt { color: #fff5dc; text-shadow: 0 1px 2px black; }
+.mobile-frame :is(.cooldown-seconds-tag,.awakening-gauge-tag,.awakening-ready-tag,.skill-ready-micro-tag) {
+  z-index: 1;
+  font-size: 10px;
+  color: #fff2bd;
+  text-shadow: 0 1px 3px black;
+}
+.mobile-frame .skill-ready-micro-tag { display: none; }
+.mobile-frame .ready-glow-ring,.mobile-frame .cooldown-radial-shade { border-radius: 5px; }
+.mobile-frame .cooldown-radial-shade { z-index: 2; opacity: .42; }
+.mobile-frame .hero-mini-avatar-img { transform: scale(1.45) translateY(14%); }
+@media (max-width: 380px) {
+  .mobile-frame .battle-bottom-floating-bar { bottom: calc(145px + max(8px, env(safe-area-inset-bottom))); }
+}
+@media (max-height: 730px) and (max-width: 767px) {
+  .mobile-frame .floating-retreat-btn, .mobile-frame .floating-boss-btn { padding-block: 4px; font-size: 11px; }
+  .mobile-frame .monster-dmg-pop { font-size: 19px; }
+  .mobile-frame .monster-dmg-pop .skill-burst-label { font-size: 12px; }
+  .mobile-frame .monster-damage-anchor-layer { bottom: calc(100% + 7px); gap: 4px; }
 }

@@ -113,7 +113,7 @@ export const SkillStatusHUD: React.FC<SkillStatusHUDProps> = ({
 
               {/* Center: Custom SVG Skill Emblem */}
               <div className="slot-icon-container">
-                <SkillEmblem effectType={skill.effectType} size={25} />
+                <SkillEmblem skillId={skill.id} effectType={skill.effectType} size={25} />
                 {!isReady ? (
                   <span className="cooldown-seconds-tag">{cd.toFixed(1)}s</span>
                 ) : (
@@ -159,6 +159,7 @@ export const SkillStatusHUD: React.FC<SkillStatusHUDProps> = ({
             {/* Center: Awakening Icon */}
             <div className="slot-icon-container">
               <SkillEmblem
+                skillId={awakeningSkill?.id}
                 effectType={
                   awakeningSkill?.effectType || (promotion === 'archmage' ? 'astral_cataclysm' : 'heavenly_blade')
                 }

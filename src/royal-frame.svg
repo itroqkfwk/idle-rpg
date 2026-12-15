@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+ <defs>
+  <linearGradient id="g" x1="0" y1="0" x2=".35" y2="1">
+   <stop stop-color="#fff8bc"/><stop offset=".18" stop-color="#e8a44e"/><stop offset=".37" stop-color="#764020"/><stop offset=".52" stop-color="#ffd774"/><stop offset=".78" stop-color="#ac5f24"/><stop offset="1" stop-color="#fff2b1"/>
+  </linearGradient>
+  <g id="edge">
+   <path d="M25 8H155" stroke="#251008" stroke-width="7"/>
+   <path d="M25 8H155" stroke="url(#g)" stroke-width="4"/>
+   <path d="M25 7H155" stroke="#ffe9a1"/>
+   <path d="M32 13H148" stroke="#ecb969" opacity=".54"/>
+  </g>
+  <g id="corner" fill="url(#g)" stroke="#3e1e11" stroke-linejoin="round">
+   <path d="M4 4 26 7 33 3 61 8 35 11 27 16 18 15 15 18 16 27 11 35 8 61 3 33 7 26Z"/>
+   <path d="M9 9 30 10 20 13 13 20 10 30Z" fill="#291b1d"/>
+   <path d="m4 4 10 4 6 12-12-6Z" fill="#ffdf85"/>
+   <path d="m7 7 6 3 4 7-7-4Z" fill="#ffeec0" stroke="none"/>
+   <path d="M13 38Q19 19 38 13L28 22 22 22 22 28Z"/>
+   <path d="m26 12 16 2 10-3 12 1-21 5Z" stroke="none"/>
+   <path d="m12 26 2 16-3 10 1 12 5-21Z" stroke="none"/>
+   <path d="m24 24 4-1 5 10-10-5Z" stroke="none"/>
+   <path d="M9 33 13 25 9 21 5 26ZM33 9 25 13 21 9 26 5Z" fill="#fff1aa"/>
+  </g>
+ </defs>
+ <use href="#edge"/><use href="#edge" transform="rotate(90 90 90)"/><use href="#edge" transform="rotate(180 90 90)"/><use href="#edge" transform="rotate(270 90 90)"/>
+ <use href="#corner"/><use href="#corner" transform="rotate(90 90 90)"/><use href="#corner" transform="rotate(180 90 90)"/><use href="#corner" transform="rotate(270 90 90)"/>
+</svg>

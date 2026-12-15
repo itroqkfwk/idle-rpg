@@ -1,10 +1,14 @@
 import React from 'react';
 import { CharacterStats, StageState, CharacterClassId, PromotionId, ActiveDungeonRun, ActiveTab } from '../types/game';
-import { Settings } from 'lucide-react';
+import { Settings, BookOpen, ScrollText, Swords } from 'lucide-react';
 import { CHAPTERS_DATA, getStageDisplayName } from '../data/monsters';
 import { DUNGEONS_DATA } from '../data/dungeons';
 
 interface TopHUDProps {
+  combatPower: number;
+  onMissions: () => void;
+  onCodex: () => void;
+  hasRewards: boolean;
   stats: CharacterStats;
   maxHp?: number;
   stage: StageState;
@@ -21,6 +25,7 @@ interface TopHUDProps {
 }
 
 export const TopHUD: React.FC<TopHUDProps> = ({
+  combatPower, onMissions, onCodex, hasRewards,
   stats,
   maxHp,
   stage,
@@ -101,6 +106,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
               {classNameText}
             </span>
           </div>
+          <div className="profile-power"><Swords size={13} /> 전투력 {combatPower.toLocaleString()}</div>
           {/* Readable HP & EXP Dual Micro-Bars */}
           <div className="profile-bars-stack">
             <div className="profile-bar-line" title={`HP: ${currentHp.toLocaleString()} / ${effectiveMaxHp.toLocaleString()} (${hpPercent}%)`}>
@@ -216,7 +222,13 @@ export const TopHUD: React.FC<TopHUDProps> = ({
           </div>
         )}
 
-        {/* Settings Circular Button */}
+        <button className="hud-shortcut" onClick={onMissions} title="미션" aria-label="미션 열기">
+          <ScrollText size={19} />
+          {hasRewards && <span className="nav-ruby-dot" />}
+        </button>
+        <button className="hud-shortcut" onClick={onCodex} title="몬스터 도감" aria-label="도감 열기">
+          <BookOpen size={19} />
+        </button>
         <button className="settings-circle-btn" onClick={onOpenSettings} title="설정" aria-label="설정 열기">
           <Settings size={14} color="#94a3b8" />
         </button>

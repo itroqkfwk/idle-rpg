@@ -807,7 +807,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                         <div className="slot-index-pip">슬롯 {slotIdx + 1}</div>
                         {eqSkill ? (
                           <div className="slot-card-body">
-                            <SkillEmblem effectType={eqSkill.effectType} size={32} />
+                            <SkillEmblem skillId={eqSkill.id} effectType={eqSkill.effectType} size={32} />
                             <span className="slot-skill-name">{eqSkill.name}</span>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                               <span className="slot-skill-lvl">Lv.{eqSkill.level}</span>
@@ -871,7 +871,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                     >
                       <div className="skill-card-main">
                         <div className="skill-icon-frame" style={{ borderColor: rConf.borderColor }}>
-                          <SkillEmblem effectType={skill.effectType} size={38} />
+                          <SkillEmblem skillId={skill.id} effectType={skill.effectType} size={38} />
                           <span className="skill-lvl-badge">Lv.{skill.level}</span>
                           {canLevelUp && (
                             <div className="skill-up-badge">UP</div>
@@ -1086,7 +1086,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                   }}
                 >
                   <div className="awakening-preview-top">
-                    <SkillEmblem effectType={awakeningSkill.effectType} size={38} />
+                    <SkillEmblem skillId={awakeningSkill.id} effectType={awakeningSkill.effectType} size={38} />
                     <div className="awakening-preview-names">
                       <span className="awakening-preview-name">{awakeningSkill.name}</span>
                       <span className="awakening-preview-type">전직 전용 궁극 각성기 (클릭 시 상세 보기)</span>
@@ -1521,7 +1521,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
             >
               <div className="breakdown-header">
                 <div className="breakdown-title-row">
-                  <SkillEmblem effectType={inspectSkill.effectType} size={38} />
+                  <SkillEmblem skillId={inspectSkill.id} effectType={inspectSkill.effectType} size={38} />
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
                       <span
