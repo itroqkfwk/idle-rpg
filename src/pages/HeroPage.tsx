@@ -1,3 +1,4 @@
+import { Insignia } from '../components/Insignia';
 import { Treasure } from '../components/Treasure';
 import React, { useState } from 'react';
 import { CharacterStats, Equipment, Pet, Skill, CharacterClassId, PromotionId, StageState, PrestigeUpgrades, ActiveTab } from '../types/game';
@@ -360,7 +361,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                     ? `Lv.30 달성 & Ch.3-10 보스 격파 시 [${currentClassConfig.promotionName}] 전직 해금 (Lv.${stats.level}/30 · 최고 ${stage.highestChapter}-${stage.highestStage})`
                     : !isPrestigeUnlocked
                     ? `Ch.3-10 보스 격파 시 [환생 & 별가루 영구 강화] 해금 (현재 최고 ${stage.highestChapter}-${stage.highestStage})`
-                    : `상위 스테이지 돌파 후 환생 진행 가능 (예상 별가루 +${expectedReward.toLocaleString()} ✨)`}
+                    : <>상위 스테이지 돌파 후 환생 진행 가능 (예상 별가루 +{expectedReward.toLocaleString()} <Insignia name="dust" />)</>}
                 </span>
                 {!hasPromotionQualification && canPromote && (
                   <button
@@ -385,7 +386,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                 </div>
                 <div className="wallet-item-chip stardust-chip">
                   <span>별가루</span>
-                  <strong>✨ {stardust.toLocaleString()}</strong>
+                  <strong><Insignia name="dust" /> {stardust.toLocaleString()}</strong>
                 </div>
               </div>
             </div>
@@ -543,7 +544,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                               else if (onClose) onClose();
                             }}
                           >
-                            ⚔️ 일반 전투
+                            <Insignia name="battle" /> 일반 전투
                           </button>
                           <button
                             className="shortage-go-btn shortage-dungeon-btn"
@@ -552,7 +553,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                               if (onNavigateTab) onNavigateTab('dungeon');
                             }}
                           >
-                            ⛏️ 황금 광산
+                            <Insignia name="mine" /> 황금 광산
                           </button>
                         </div>
                       </div>
@@ -613,7 +614,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                               else if (onClose) onClose();
                             }}
                           >
-                            ⚔️ 일반 전투
+                            <Insignia name="battle" /> 일반 전투
                           </button>
                           <button
                             className="shortage-go-btn shortage-dungeon-btn"
@@ -622,7 +623,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                               if (onNavigateTab) onNavigateTab('dungeon');
                             }}
                           >
-                            ⛏️ 황금 광산
+                            <Insignia name="mine" /> 황금 광산
                           </button>
                         </div>
                       </div>
@@ -683,7 +684,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                               else if (onClose) onClose();
                             }}
                           >
-                            ⚔️ 일반 전투
+                            <Insignia name="battle" /> 일반 전투
                           </button>
                           <button
                             className="shortage-go-btn shortage-dungeon-btn"
@@ -692,7 +693,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                               if (onNavigateTab) onNavigateTab('dungeon');
                             }}
                           >
-                            ⛏️ 황금 광산
+                            <Insignia name="mine" /> 황금 광산
                           </button>
                         </div>
                       </div>
@@ -785,7 +786,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
               {/* 4 Skill Slots Deck */}
               <div className="parchment-panel skill-slots-deck-panel">
                 <div className="slots-deck-header">
-                  <span className="slots-deck-title">⚡ 자동 발동 스킬 슬롯 (1 ~ 4)</span>
+                  <span className="slots-deck-title"><Insignia name="bolt" /> 자동 발동 스킬 슬롯 (1 ~ 4)</span>
                   <span className="slots-deck-desc">슬롯을 선택한 후 아래 보유 스킬을 장착하세요</span>
                 </div>
 
@@ -887,7 +888,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                             >
                               {elemMeta.label}
                             </span>
-                            <span className="skill-rarity-tag" style={{ color: rConf.color }}>
+                            <span className="skill-rarity-tag" style={{ color: skill.rarity === "common" ? "#e4d1b5" : rConf.color }}>
                               {skill.isAwakening ? '각성기' : rConf.label}
                             </span>
                             <span className="skill-cooldown-badge">
@@ -1023,7 +1024,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                     {isPromoted ? currentClassConfig.promotionName : isPromotionPending ? `${currentClassConfig.promotionName} (대기)` : currentClassConfig.name}
                   </span>
                   <span className={`class-rank-badge ${isPromoted ? 'rank-promoted' : isPromotionPending ? 'rank-pending' : 'rank-base'}`}>
-                    {isPromoted ? '각성 달성 👑' : isPromotionPending ? '자격 보존 (Lv.30 복구)' : '기본 직업'}
+                    {isPromoted ? <>각성 달성 <Insignia name="crown" /></> : isPromotionPending ? '자격 보존 (Lv.30 복구)' : '기본 직업'}
                   </span>
                 </div>
                 <span className="class-motto-txt">
@@ -1107,13 +1108,13 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                   <span className="checklist-heading">전직 심사 조건</span>
                   <div className="checklist-item-row">
                     <span className={`check-pip ${reqLevelMet ? 'pip-pass' : 'pip-fail'}`}>
-                      {reqLevelMet ? '✓' : '✗'}
+                      {reqLevelMet ? <Insignia name="check" /> : <Insignia name="close" />}
                     </span>
                     <span className="check-text">영웅 레벨 30 달성 (현재: Lv.{stats.level})</span>
                   </div>
                   <div className="checklist-item-row">
                     <span className={`check-pip ${reqStageMet ? 'pip-pass' : 'pip-fail'}`}>
-                      {reqStageMet ? '✓' : '✗'}
+                      {reqStageMet ? <Insignia name="check" /> : <Insignia name="close" />}
                     </span>
                     <span className="check-text">
                       보스 스테이지 3-10 격파 (현재 진행: {stage.chapter}-{stage.stage})
@@ -1121,7 +1122,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                   </div>
                   <div className="checklist-item-row">
                     <span className={`check-pip ${reqGoldMet ? 'pip-pass' : 'pip-fail'}`}>
-                      {reqGoldMet ? '✓' : '✗'}
+                      {reqGoldMet ? <Insignia name="check" /> : <Insignia name="close" />}
                     </span>
                     <span className="check-text">
                       10,000 골드 보유 (현재: {stats.gold.toLocaleString()} <Treasure kind="gold" />)
@@ -1129,7 +1130,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                   </div>
                   <div className="checklist-item-row">
                     <span className={`check-pip ${reqSealMet ? 'pip-pass' : 'pip-fail'}`}>
-                      {reqSealMet ? '✓' : '✗'}
+                      {reqSealMet ? <Insignia name="check" /> : <Insignia name="close" />}
                     </span>
                     <span className="check-text">
                       전직의 인장 1개 보유 (현재: {promotionSeals}개)
@@ -1205,7 +1206,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                 </div>
                 <div className="stardust-balance-pill">
                   <span className="balance-label">보유 별가루</span>
-                  <span className="balance-val">✨ {stardust.toLocaleString()}</span>
+                  <span className="balance-val"><Insignia name="dust" /> {stardust.toLocaleString()}</span>
                 </div>
               </div>
 
@@ -1213,7 +1214,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
               {isPrestigeUnlocked ? (
                 <div className="prestige-ready-banner">
                   <div className="ready-text-col">
-                    <div className="ready-title">🌟 환생 준비 완료</div>
+                    <div className="ready-title"><Insignia name="star" /> 환생 준비 완료</div>
                     <div className="ready-desc">
                       현재 성장치 기준 예상 별가루: <strong>+{expectedReward.toLocaleString()}</strong>
                     </div>
@@ -1245,7 +1246,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
             {/* 2. 5 Permanent Stardust Upgrades Section */}
             <div className="prestige-upgrades-section">
               <div className="section-title-row">
-                <span className="section-title-text">✨ 별빛 영구 강화 (Permanent Upgrades)</span>
+                <span className="section-title-text"><Insignia name="dust" /> 별빛 영구 강화</span>
                 <span className="section-subtitle-text">환생 후에도 영구히 유지되는 절대적 힘</span>
               </div>
 
@@ -1266,7 +1267,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                           <span className="upgrade-name">{item.name}</span>
                           <span className="upgrade-lvl">Lv.{item.level}</span>
                           <span className={`upgrade-afford-tag ${canAfford ? 'tag-ready' : 'tag-short-star'}`}>
-                            {canAfford ? '강화 가능' : `✨ ${shortage.toLocaleString()} 부족`}
+                            {canAfford ? '강화 가능' : <><Insignia name="dust" /> {shortage.toLocaleString()} 부족</>}
                           </span>
                         </div>
                         <div className="upgrade-effect-row">
@@ -1284,7 +1285,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                                   if (onOpenPrestigeModal) onOpenPrestigeModal();
                                 }}
                               >
-                                ✨ 환생 진행 (+{expectedReward} 별가루 획득)
+                                <Insignia name="dust" /> 환생 진행 (+{expectedReward} 별가루 획득)
                               </button>
                             ) : (
                               <button
@@ -1295,7 +1296,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                                   else if (onClose) onClose();
                                 }}
                               >
-                                ⚔️ Ch.3-10 보스 격파하러 이동
+                                <Insignia name="battle" /> Ch.3-10 보스 격파하러 이동
                               </button>
                             )}
                           </div>
@@ -1354,7 +1355,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                 </h3>
               </div>
               <button className="breakdown-close-btn" onClick={() => setBreakdownStat(null)} aria-label="닫기">
-                ✕
+                <Insignia name="close" />
               </button>
             </div>
 
@@ -1531,7 +1532,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                       >
                         {elemMeta.label} 속성
                       </span>
-                      <span className="skill-rarity-tag" style={{ color: rConf.color }}>
+                      <span className="skill-rarity-tag" style={{ color: inspectSkill.rarity === "common" ? "#e4d1b5" : rConf.color }}>
                         {inspectSkill.isAwakening ? '궁극 각성기' : `${rConf.label} 액티브`}
                       </span>
                       <span className="skill-lvl-badge" style={{ position: 'static' }}>Lv.{inspectSkill.level}</span>
@@ -1548,7 +1549,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                   onClick={() => setInspectSkillId(null)}
                   aria-label="닫기"
                 >
-                  ✕
+                  <Insignia name="close" />
                 </button>
               </div>
 
@@ -1568,7 +1569,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                   </strong>
                 </div>
                 <div className="source-row">
-                  <span className="source-name">시전당 피해 배율 (Lv.{inspectSkill.level} → Lv.{inspectSkill.level + 1})</span>
+                  <span className="source-name">피해 배율 (Lv.{inspectSkill.level} → Lv.{inspectSkill.level + 1})</span>
                   <strong className="source-val text-yellow">
                     {curMultPct}% → <span className="text-green">{nextMultPct}%</span>
                   </strong>
@@ -1584,7 +1585,7 @@ export const HeroPage: React.FC<HeroPageProps> = ({
                   </div>
                 )}
                 <div className="source-row">
-                  <span className="source-name">계정 상시 보유 효과</span>
+                  <span className="source-name">보유 효과</span>
                   <strong className="source-val text-blue">
                     ATK +{ownedStats.ownedAtk} / HP +{ownedStats.ownedHp}
                     {ownedStats.ownedDef > 0 ? ` / DEF +${ownedStats.ownedDef}` : ''}

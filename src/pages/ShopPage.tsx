@@ -1,3 +1,4 @@
+import { Insignia } from '../components/Insignia';
 import { Treasure } from '../components/Treasure';
 import React, { useState, useEffect } from 'react';
 import { Gift, Sparkles, Gem, Clock, X, Store, Info } from 'lucide-react';
@@ -169,7 +170,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
             {/* Pity Progress Bars (30x Legendary+ & 60x Mythic Guaranteed) */}
             <div className="summon-pity-box" data-testid="shop-equip-pity-box">
               <div className="pity-label-row">
-                <span>🌟 전설~신화 천장 (30회 달성 시 전설~신화 확정!)</span>
+                <span><Insignia name="star" /> 전설~신화 천장 (30회 달성 시 전설~신화 확정!)</span>
                 <strong data-testid="shop-equip-pity-text">
                   {equipmentPityCount} / {EQUIPMENT_PITY_LIMIT}
                 </strong>
@@ -184,7 +185,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
               </div>
 
               <div className="pity-label-row" style={{ marginTop: '6px' }}>
-                <span style={{ color: '#fca5a5' }}>🔥 신화 확정 천장 (60회 달성 시 신화 100% 확정!)</span>
+                <span style={{ color: '#fca5a5' }}><Insignia name="fire" /> 신화 확정 천장 (60회 달성 시 신화 100% 확정!)</span>
                 <strong data-testid="shop-equip-mythic-pity-text" style={{ color: '#fca5a5' }}>
                   {totalEquipmentSummons % EQUIPMENT_MYTHIC_PITY_LIMIT} / {EQUIPMENT_MYTHIC_PITY_LIMIT}
                 </strong>

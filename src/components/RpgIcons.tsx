@@ -2,6 +2,10 @@ import React from 'react';
 import { EquipmentRarity, EquipmentSlot, SkillEffectType, DungeonId } from '../types/game';
 import { RARITY_CONFIGS } from '../data/equipment';
 
+export const slotNames: Record<EquipmentSlot, string> = {
+  weapon: '무기', helmet: '투구', armor: '갑옷', accessory: '장신구',
+};
+
 export interface SkillElementMeta {
   element: 'fire' | 'ice' | 'lightning' | 'arcane' | 'wind' | 'blood' | 'holy' | 'physical';
   label: string;

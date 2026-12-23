@@ -54,7 +54,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div className="settings-options-list">
-          <div className="settings-section-title">기본 환경 설정</div>
+          <div className="settings-section-title">전투와 소리</div>
 
           {/* BGM Toggle */}
           <div className="settings-option-item">
@@ -66,6 +66,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </div>
             <button
+              role="switch"
+              aria-label="배경음악 (BGM)"
+              aria-checked={settings.bgmEnabled}
               className={`modern-toggle-btn ${settings.bgmEnabled ? 'active' : ''}`}
               onClick={() => onUpdateSettings({ bgmEnabled: !settings.bgmEnabled })}
             >
@@ -83,6 +86,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </div>
             <button
+              role="switch"
+              aria-label="효과음 (SFX)"
+              aria-checked={settings.sfxEnabled}
               className={`modern-toggle-btn ${settings.sfxEnabled ? 'active' : ''}`}
               onClick={() => onUpdateSettings({ sfxEnabled: !settings.sfxEnabled })}
             >
@@ -100,6 +106,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </div>
             <button
+              role="switch"
+              aria-label="데미지 텍스트"
+              aria-checked={settings.damageNumbers}
               className={`modern-toggle-btn ${settings.damageNumbers ? 'active' : ''}`}
               onClick={() => onUpdateSettings({ damageNumbers: !settings.damageNumbers })}
             >
@@ -107,7 +116,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </button>
           </div>
 
-          <div className="settings-section-title" style={{ marginTop: '6px' }}>자동 관리 시스템 (방치형 편의)</div>
+          <div className="settings-section-title" style={{ marginTop: '6px' }}>자동 관리</div>
 
           {/* Auto Upgrade Equip Toggle */}
           <div className="settings-option-item">
@@ -119,6 +128,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </div>
             <button
+              role="switch"
+              aria-label="장비 자동 강화"
+              aria-checked={settings.autoUpgradeEquip}
               className={`modern-toggle-btn ${settings.autoUpgradeEquip ? 'active' : ''}`}
               onClick={() => onUpdateSettings({ autoUpgradeEquip: !settings.autoUpgradeEquip })}
             >
@@ -136,6 +148,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </div>
             <button
+              role="switch"
+              aria-label="스킬 자동 강화"
+              aria-checked={settings.autoUpgradeSkills}
               className={`modern-toggle-btn ${settings.autoUpgradeSkills ? 'active' : ''}`}
               onClick={() => onUpdateSettings({ autoUpgradeSkills: !settings.autoUpgradeSkills })}
             >
@@ -153,6 +168,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </div>
             <button
+              role="switch"
+              aria-label="장비 스마트 자동 장착"
+              aria-checked={settings.autoEquipGear}
               className={`modern-toggle-btn ${settings.autoEquipGear ? 'active' : ''}`}
               onClick={() => onUpdateSettings({ autoEquipGear: !settings.autoEquipGear })}
             >
@@ -170,6 +188,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </div>
             <button
+              role="switch"
+              aria-label="스킬 스마트 자동 편성"
+              aria-checked={settings.autoEquipSkills}
               className={`modern-toggle-btn ${settings.autoEquipSkills ? 'active' : ''}`}
               onClick={() => onUpdateSettings({ autoEquipSkills: !settings.autoEquipSkills })}
             >
@@ -179,17 +200,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Developer / QA Cheat Input Zone */}
-        <div className="settings-cheat-box">
-          <div className="settings-cheat-header">
+        <details className="settings-cheat-box">
+          <summary className="settings-cheat-header">
             <KeyRound size={14} color="#f59e0b" />
             <span>개발자 / QA 코드 입력</span>
-          </div>
+          </summary>
           <form onSubmit={handleApplyCheatCode} className="settings-cheat-form">
             <input
               type="text"
               value={cheatCode}
               onChange={(e) => setCheatCode(e.target.value)}
-              placeholder="코드 입력 (예: TEST-ALL-UNLOCK)"
+              aria-label="개발자 코드" placeholder="코드 입력"
               className="settings-cheat-input"
             />
             <button type="submit" className="settings-cheat-submit-btn">
@@ -201,7 +222,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {cheatFeedback}
             </div>
           )}
-        </div>
+        </details>
 
         {/* Reset Data Danger Zone */}
         <div className="settings-danger-box">
@@ -212,8 +233,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div className="settings-footer">
-          <span>CozyPaws Idle RPG v3.4</span>
-          <span>Cozy Fantasy 2D Idle RPG · Visual &amp; UX Remaster</span>
+          <span>CozyPaws Idle RPG v3.8.1</span>
         </div>
       </div>
 

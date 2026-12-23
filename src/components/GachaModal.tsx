@@ -1,3 +1,4 @@
+import { Insignia } from './Insignia';
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { Equipment, EquipmentRarity, SummonResultItem } from '../types/game';
 import {
@@ -17,7 +18,7 @@ const confetti = (_opts?: unknown) => {};
 import { Sparkles, Check, FastForward, RotateCcw, ArrowUpDown, Combine } from 'lucide-react';
 import { sound } from '../utils/audio';
 import { GameModalPortal } from './GameModalPortal';
-import { EquipmentEmblem } from './RpgIcons';
+import { slotNames, EquipmentEmblem } from './RpgIcons';
 
 interface GachaModalProps {
   item?: Equipment | null;
@@ -313,10 +314,10 @@ export const GachaModal: React.FC<GachaModalProps> = ({
                     </span>
                   )}
                   {activeItem.rarity !== 'mythic' && (activeItem.pieces || 0) >= EQUIPMENT_SYNTHESIS_PIECES_REQUIRED && (
-                    <span className="gacha-tag-pill tag-synth">⚡ 상위 등급 합성 가능!</span>
+                    <span className="gacha-tag-pill tag-synth"><Insignia name="bolt" /> 상위 등급 합성 가능!</span>
                   )}
                   {activeResult.isPityTriggered && (
-                    <span className="gacha-tag-pill tag-pity">🌟 천장 확정!</span>
+                    <span className="gacha-tag-pill tag-pity"><Insignia name="star" /> 천장 확정!</span>
                   )}
                 </div>
 
@@ -327,11 +328,11 @@ export const GachaModal: React.FC<GachaModalProps> = ({
                     size={54}
                   />
                 </div>
-                <div className="gacha-item-name" style={{ color: activeRarity.color }}>
+                <div className="gacha-item-name" style={{ color: activeItem.rarity === "common" ? "#ffe7b2" : activeRarity.color }}>
                   {activeItem.name}
                 </div>
                 <div className="gacha-item-slot">
-                  {(activeItem.slot || activeItem.type || 'weapon').toUpperCase()} · Lv.{activeItem.level} · 조각 {activeItem.pieces}/{activeItem.piecesRequired}
+                  {slotNames[activeItem.slot || activeItem.type || 'weapon']} · Lv.{activeItem.level} · 조각 {activeItem.pieces}/{activeItem.piecesRequired}
                 </div>
 
                 {/* Stats Preview */}
@@ -428,7 +429,7 @@ export const GachaModal: React.FC<GachaModalProps> = ({
                             size={30}
                           />
                         </div>
-                        <div className="mini-name" style={{ color: rConf.color }}>
+                        <div className="mini-name" style={{ color: res.item.rarity === "common" ? "#e5ebf4" : rConf.color }}>
                           {res.item.name}
                         </div>
                         <div className="mini-meta">
@@ -452,7 +453,7 @@ export const GachaModal: React.FC<GachaModalProps> = ({
                         />
                       </span>
                       <div className="inspector-text">
-                        <strong style={{ color: activeRarity.color }}>
+                        <strong style={{ color: activeItem.rarity === "common" ? "#ffe7b2" : activeRarity.color }}>
                           [{activeRarity.label}] {activeItem.name} (Lv.{activeItem.level})
                         </strong>
                         <span>
@@ -496,7 +497,7 @@ export const GachaModal: React.FC<GachaModalProps> = ({
                     onClick={() => handleSummonMore(1)}
                   >
                     <RotateCcw size={14} />
-                    <span>1회 재소환 (💎 {EQUIPMENT_SUMMON_COST_1})</span>
+                    <span>1회 재소환 (<Insignia name="gem" /> {EQUIPMENT_SUMMON_COST_1})</span>
                   </button>
                   <button
                     type="button"
@@ -506,7 +507,7 @@ export const GachaModal: React.FC<GachaModalProps> = ({
                     onClick={() => handleSummonMore(10)}
                   >
                     <Sparkles size={14} />
-                    <span>10회 재소환 (💎 {EQUIPMENT_SUMMON_COST_10})</span>
+                    <span>10회 재소환 (<Insignia name="gem" /> {EQUIPMENT_SUMMON_COST_10})</span>
                   </button>
                 </div>
               )}

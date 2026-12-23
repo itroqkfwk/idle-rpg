@@ -1,3 +1,4 @@
+import { Insignia } from './Insignia';
 import { Treasure } from '../components/Treasure';
 import React from 'react';
 import { CharacterStats, StageState, CharacterClassId, PromotionId, ActiveDungeonRun, ActiveTab } from '../types/game';
@@ -88,10 +89,10 @@ export const TopHUD: React.FC<TopHUDProps> = ({
             alt="Hero Avatar"
             className="avatar-img-crop"
           />
-          {isPromoted && <div className="promoted-crown-pip">👑</div>}
+          {isPromoted && <div className="promoted-crown-pip"><Insignia name="crown" /></div>}
           {isPendingPromotion && (
             <div className="promoted-crown-pip" style={{ filter: 'grayscale(0.6) opacity(0.8)' }} title="Lv.30 복구 대기">
-              ⏳
+              <Insignia name="hourglass" />
             </div>
           )}
         </div>
@@ -100,7 +101,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
             <span className="profile-lvl-tag">Lv.{stats.level}</span>
             {prestigeCount > 0 && (
               <span className="profile-prestige-tag" title={`환생 ${prestigeCount}회`}>
-                ★{prestigeCount}
+                <Insignia name="star" />{prestigeCount}
               </span>
             )}
             <span className={`profile-name ${isPromoted ? 'promoted-name-gold' : isPendingPromotion ? 'pending-name-txt' : ''}`}>
@@ -131,10 +132,10 @@ export const TopHUD: React.FC<TopHUDProps> = ({
         {activeDungeonRun ? (
           <>
             <div className="stage-name-text" style={{ color: DUNGEONS_DATA[activeDungeonRun.dungeonId].accentColor }}>
-              ⚔️ {DUNGEONS_DATA[activeDungeonRun.dungeonId].name} · {activeDungeonRun.difficulty}단계
+              <Insignia name="battle" /> {DUNGEONS_DATA[activeDungeonRun.dungeonId].name} · {activeDungeonRun.difficulty}단계
             </div>
             <div className={`stage-boss-timer ${activeDungeonRun.timeLeft <= 10 ? 'timer-hurry' : ''}`}>
-              ⏱️ {activeDungeonRun.timeLeft}초
+              <Insignia name="alarm" /> {activeDungeonRun.timeLeft}초
               {activeDungeonRun.dungeonId === 'training_forest'
                 ? ` · W${activeDungeonRun.currentWave}/${activeDungeonRun.maxWave}`
                 : activeDungeonRun.dungeonId === 'gold_mine'
@@ -148,7 +149,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
               {stage.isBossStage && stage.inBossFight ? (
                 <span className="boss-stage-text">{currentChapter.name.split(' (')[0]}</span>
               ) : stage.stage === 10 ? (
-                <span className="boss-ready-text">⚔️ Ch.{stage.chapter}-10 보스 대기</span>
+                <span className="boss-ready-text"><Insignia name="battle" /> Ch.{stage.chapter}-10 보스 대기</span>
               ) : (
                 <span>Ch.{stage.chapter}-{stage.stage} {chapterShortName}</span>
               )}
@@ -218,7 +219,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
             onClick={() => onNavigateTab?.('hero')}
             title={`보유 별가루: ${stardust.toLocaleString()}개 (클릭 시 환생 영구 강화)`}
           >
-            <span className="currency-icon">✨</span>
+            <span className="currency-icon"><Insignia name="dust" /></span>
             <span className="currency-val">{formatNumber(stardust)}</span>
           </div>
         )}

@@ -1,3 +1,4 @@
+import { Insignia } from './Insignia';
 import React from 'react';
 import { getStageEnvironment } from '../data/stages';
 import { Quest, StageState } from '../types/game';
@@ -189,8 +190,8 @@ export const QuestWidget: React.FC<QuestWidgetProps> = ({
 
             <div className="quest-pc-footer">
               <div className="quest-pc-rewards">
-                <span className="quest-reward-chip">🪙 +{quest.rewardGold.toLocaleString()}</span>
-                <span className="quest-reward-chip gem-chip">💎 +{quest.rewardGems}</span>
+                <span className="quest-reward-chip"><Insignia name="gold" /> +{quest.rewardGold.toLocaleString()}</span>
+                <span className="quest-reward-chip gem-chip"><Insignia name="gem" /> +{quest.rewardGems}</span>
               </div>
               <div className="quest-pc-footer-actions">
                 {isReady && (

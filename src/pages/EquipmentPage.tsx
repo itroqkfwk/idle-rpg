@@ -1,3 +1,4 @@
+import { Insignia } from '../components/Insignia';
 import { Treasure } from '../components/Treasure';
 import React, { useState, useMemo } from 'react';
 import { Equipment, EquipmentRarity, EquipmentSlot, ActiveTab } from '../types/game';
@@ -35,7 +36,7 @@ import {
 } from 'lucide-react';
 import { sound } from '../utils/audio';
 import { GameModalPortal } from '../components/GameModalPortal';
-import { EquipmentEmblem } from '../components/RpgIcons';
+import { slotNames, EquipmentEmblem } from '../components/RpgIcons';
 
 interface EquipmentPageProps {
   equipmentCatalog: Equipment[];
@@ -85,11 +86,11 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
   const [showProbTable, setShowProbTable] = useState(false);
   const mythicPityProgress = totalEquipmentSummons % EQUIPMENT_MYTHIC_PITY_LIMIT;
 
-  const slots: { slot: EquipmentSlot; label: string; placeholderIcon: string }[] = [
-    { slot: 'weapon', label: '무기', placeholderIcon: '⚔️' },
-    { slot: 'helmet', label: '투구', placeholderIcon: '🪖' },
-    { slot: 'armor', label: '갑옷', placeholderIcon: '🛡️' },
-    { slot: 'accessory', label: '장신구', placeholderIcon: '💍' },
+  const slots: { slot: EquipmentSlot; label: string }[] = [
+    { slot: 'weapon', label: '무기' },
+    { slot: 'helmet', label: '투구' },
+    { slot: 'armor', label: '갑옷' },
+    { slot: 'accessory', label: '장신구' },
   ];
 
   // Always derive selectedItem live from equipmentCatalog so level/pieces/equipped stay 100% reactive
@@ -322,7 +323,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
             <div className="quick-summon-top">
               <div className="quick-summon-info">
                 <span className="quick-summon-title">
-                  ✨ 장비 소환 제단 (<Treasure kind="gem" /> 보유: <strong>{gems.toLocaleString()}</strong>)
+                  <Insignia name="dust" /> 장비 소환 제단 (<Treasure kind="gem" /> 보유: <strong>{gems.toLocaleString()}</strong>)
                 </span>
                 <div className="quick-pity-dual-row" data-testid="equip-pity-indicator">
                   <div className="pity-mini-box">
@@ -558,7 +559,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                 setViewMode('codex');
               }}
             >
-              📚 전체 도감 ({totalItemsCount})
+              <Insignia name="book" /> 전체 도감 ({totalItemsCount})
             </button>
             <button
               type="button"
@@ -569,7 +570,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                 setViewMode('inventory');
               }}
             >
-              🎒 보유 인벤토리 ({ownedItemsCount})
+              <Insignia name="bag" /> 보유 인벤토리 ({ownedItemsCount})
             </button>
             <button
               type="button"
@@ -580,7 +581,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                 setViewMode('actionable');
               }}
             >
-              ⚡ 합성·강화 가능 ({actionableItemsCount})
+              <Insignia name="bolt" /> 합성·강화 가능 ({actionableItemsCount})
             </button>
           </div>
 
@@ -697,7 +698,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                     className={`inv-tile-level-chip ${item.owned && item.level > 1 ? 'lvl-enhanced' : ''}`}
                     style={{ color: item.owned ? (item.level > 1 ? '#fde047' : '#f8fafc') : '#475569' }}
                   >
-                    {item.owned ? `Lv.${item.level}${item.level > 1 ? ' ★' : ''}` : '미획득'}
+                    {item.owned ? <>Lv.{item.level}{item.level > 1 && <Insignia name="star" />}</> : '미획득'}
                   </span>
                   <span className="inv-tile-owned-count">
                     {item.owned ? `보유 ${Math.max(1, item.ownedCount || 1)}개` : '0개'}
@@ -802,7 +803,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
               >
                 {RARITY_CONFIGS[selectedItem.rarity].label}
               </span>
-              <h3 className="detail-item-title" style={{ color: RARITY_CONFIGS[selectedItem.rarity].color }}>
+              <h3 className="detail-item-title">
                 {selectedItem.name}
               </h3>
               <button
@@ -817,7 +818,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
 
             <div className="detail-sub-meta-row">
               <span className="detail-slot-badge">
-                {(selectedItem.slot || selectedItem.type || '').toUpperCase()} ·{' '}
+                {slotNames[selectedItem.slot || selectedItem.type || 'weapon']} ·{' '}
                 {selectedItem.owned ? `현재 Lv.${selectedItem.level}` : '미획득'}
               </span>
               <span className="detail-owned-count-badge" data-testid="detail-owned-count">
@@ -875,7 +876,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                   {/* Equipped Effect (Current -> Next Level) */}
                   <div className="stats-box-section">
                     <div className="section-label-header">
-                      <span>🗡️ 장착 효과 (Lv.{selectedItem.level} → Lv.{selectedItem.level + 1})</span>
+                      <span><Insignia name="sword" /> 장착 효과 (Lv.{selectedItem.level} → Lv.{selectedItem.level + 1})</span>
                     </div>
                     <div className="stat-lines">
                       {curEq.atk > 0 && (
@@ -909,7 +910,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                   {/* Owned Effect (Current -> Next Level) */}
                   <div className="stats-box-section">
                     <div className="section-label-header">
-                      <span>👑 보유 효과 (Lv.{selectedItem.level} → Lv.{selectedItem.level + 1})</span>
+                      <span><Insignia name="crown" /> 보유 효과 (Lv.{selectedItem.level} → Lv.{selectedItem.level + 1})</span>
                     </div>
                     <div className="stat-lines">
                       {curOw.ownedAtk > 0 && (
@@ -964,7 +965,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                           data-testid="detail-stone-can-upgrade"
                           style={{ color: canStone ? '#34d399' : '#f87171' }}
                         >
-                          {canStone ? '돌파 가능' : `🔷 ${stoneShortage}개 부족`}
+                          {canStone ? '돌파 가능' : <><Insignia name="stone" /> {stoneShortage}개 부족</>}
                         </strong>
                       </div>
                       {(!canStone || goldShortage > 0) && (
@@ -979,7 +980,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                                 if (onNavigateTab) onNavigateTab('dungeon');
                               }}
                             >
-                              🏛️ 강화석 {stoneShortage}개 부족 → 고대 유적 던전 이동
+                              <Insignia name="ruins" /> 강화석 {stoneShortage}개 부족 → 고대 유적 던전 이동
                             </button>
                           )}
                           {goldShortage > 0 && (
@@ -992,7 +993,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                                 if (onNavigateTab) onNavigateTab('dungeon');
                               }}
                             >
-                              ⛏️ 골드 {goldShortage.toLocaleString()} 부족 → 황금 광산 이동
+                              <Insignia name="mine" /> 골드 {goldShortage.toLocaleString()} 부족 → 황금 광산 이동
                             </button>
                           )}
                         </div>
@@ -1017,7 +1018,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                   >
                     <Combine size={15} />
                     <span>
-                      상위 등급 합성 (🧩 조각 {EQUIPMENT_SYNTHESIS_PIECES_REQUIRED}개 소모 →{' '}
+                      상위 등급 합성 (<Insignia name="piece" /> 조각 {EQUIPMENT_SYNTHESIS_PIECES_REQUIRED}개 소모 →{' '}
                       {
                         MASTER_EQUIPMENT_LIST.find(
                           (e) =>
@@ -1043,7 +1044,7 @@ export const EquipmentPage: React.FC<EquipmentPageProps> = ({
                 >
                   <ArrowUpRight size={15} />
                   <span>
-                    조각 장비 강화 (<Treasure kind="gold" /> {getEquipmentUpgradeGoldCost(selectedItem.level, selectedItem.rarity).toLocaleString()} · 🧩{' '}
+                    조각 장비 강화 (<Treasure kind="gold" /> {getEquipmentUpgradeGoldCost(selectedItem.level, selectedItem.rarity).toLocaleString()} · <Insignia name="piece" />{' '}
                     {getEquipmentPiecesRequired(selectedItem.level, selectedItem.rarity)}개)
                   </span>
                 </button>

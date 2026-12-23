@@ -1,3 +1,5 @@
+import { Insignia, MarkedText } from './Insignia';
+import { EquipmentEmblem } from './RpgIcons';
 import { Treasure } from '../components/Treasure';
 import { getCombatFxDesign } from '../utils/combatChoreographyFx';
 import React from 'react';
@@ -277,7 +279,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
               {DUNGEONS_DATA[activeDungeonRun.dungeonId].name} · {activeDungeonRun.difficulty}단계
             </span>
             <span className={`dungeon-banner-timer ${activeDungeonRun.timeLeft <= 10 ? 'timer-critical' : ''}`}>
-              ⏱️ {activeDungeonRun.timeLeft}s / {activeDungeonRun.maxTime}s
+              <Insignia name="alarm" /> {activeDungeonRun.timeLeft}s / {activeDungeonRun.maxTime}s
             </span>
           </div>
 
@@ -333,7 +335,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
       <div className={`battle-live-dps-hud ${activeDungeonRun ? 'dps-hud-dungeon-offset' : ''}`}>
         <div className="dps-combo-top-line">
           <div className="dps-stat-row">
-            <span className="dps-icon">⚡</span>
+            <span className="dps-icon"><Insignia name="bolt" /></span>
             <span className="dps-label">DPS</span>
             <span className="dps-value">{currentDps.toLocaleString()}</span>
           </div>
@@ -380,9 +382,9 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
               : stage.stage === 10 && !stage.inBossFight
               ? '보스 도전 가능 · 자동 파밍 유지 중'
               : prestigeCount > 0 && promotion !== 'none' && stats.level < 30
-              ? `환생 ★${prestigeCount} 재성장 · Lv.30 전직 자동 복구`
+              ? `환생 ${prestigeCount} 재성장 · Lv.30 전직 자동 복구`
               : prestigeCount > 0
-              ? `환생 ★${prestigeCount} 자동 전투 진행 중`
+              ? `환생 ${prestigeCount} 자동 전투 진행 중`
               : '자동 전투 진행 중'}
           </span>
         </div>
@@ -430,7 +432,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
       {/* ⚡ Combat Power Growth Chip */}
       {cpDelta && (
         <div className="battle-cp-delta-chip">
-          <span className="cp-chip-icon">⚡</span>
+          <span className="cp-chip-icon"><Insignia name="bolt" /></span>
           <span className="cp-chip-label">전투력</span>
           <span className="cp-chip-val">{cpDelta.value.toLocaleString()}</span>
           <span className="cp-chip-up">▲ +{cpDelta.delta.toLocaleString()}</span>
@@ -440,7 +442,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
       {/* 🌟 Stage/Chapter Transition Notice */}
       {stageNotice && (
         <div className="battle-stage-notice-banner">
-          <span>{stageNotice}</span>
+          <span><MarkedText text={stageNotice} /></span>
         </div>
       )}
 
@@ -453,9 +455,9 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
             boxShadow: `0 4px 16px ${RARITY_CONFIGS[lootAlert.item.rarity].glowColor}`,
           }}
         >
-          <span className="loot-sparkle">✨</span>
+          <span className="loot-sparkle"><Insignia name="dust" /></span>
           <span className="loot-text" style={{ color: RARITY_CONFIGS[lootAlert.item.rarity].color }}>
-            [{lootAlert.item.icon} {lootAlert.item.name}] 획득!
+            [<EquipmentEmblem slot={lootAlert.item.slot} rarity={lootAlert.item.rarity} size={18} /> {lootAlert.item.name}] 획득!
           </span>
         </div>
       )}

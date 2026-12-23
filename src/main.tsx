@@ -5,6 +5,7 @@ import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import './index.css';
 import './storybook.css';
+import './dialogs.css';
 
 const root = ReactDOM.createRoot(document.getElementById('root')!);
 if (isLocalWarriorTest) {

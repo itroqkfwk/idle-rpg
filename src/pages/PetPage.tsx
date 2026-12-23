@@ -1,3 +1,4 @@
+import { Insignia } from '../components/Insignia';
 import React, { useState } from 'react';
 import { Pet } from '../types/game';
 import { getPetBuffText } from '../data/pets';
@@ -210,7 +211,7 @@ export const PetPage: React.FC<PetPageProps> = ({
                         onClick={() => handleUpgrade(pet)}
                       >
                         <ArrowUpRight size={14} />
-                        <span>강화 (🪙 {upgradeCost.toLocaleString()})</span>
+                        <span>강화 (<Insignia name="gold" /> {upgradeCost.toLocaleString()})</span>
                       </button>
 
                       <button
@@ -228,7 +229,7 @@ export const PetPage: React.FC<PetPageProps> = ({
                       onClick={() => handleUnlock(pet)}
                     >
                       <Lock size={14} />
-                      <span>소환 해금 (💎 {pet.costGems.toLocaleString()})</span>
+                      <span>소환 해금 (<Insignia name="gem" /> {pet.costGems.toLocaleString()})</span>
                     </button>
                   )}
                 </div>

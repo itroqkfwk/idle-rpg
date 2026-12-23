@@ -1,3 +1,4 @@
+import { Insignia, MarkedText } from './Insignia';
 import React, { useState } from 'react';
 import { GameSaveData, Skill, Equipment, PromotionId } from '../types/game';
 import { getEquipmentPiecesRequired } from '../data/equipment';
@@ -81,7 +82,7 @@ export const DeveloperTestModal: React.FC<DeveloperTestModalProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '1.4rem' }}>🛠️</span>
+            <span style={{ fontSize: '1.4rem' }}><Insignia name="anvil" /></span>
             <div>
               <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#fca5a5' }}>
                 DEVELOPER QA TEST SUITE
@@ -104,7 +105,7 @@ export const DeveloperTestModal: React.FC<DeveloperTestModalProps> = ({
               fontWeight: 700,
             }}
           >
-            ✕ 닫기
+            <Insignia name="close" /> 닫기
           </button>
         </div>
 
@@ -137,12 +138,12 @@ export const DeveloperTestModal: React.FC<DeveloperTestModalProps> = ({
         >
           {(
             [
-              ['currency', '💰 재화'],
-              ['character', '👤 캐릭터'],
-              ['equipment', '⚔️ 장비'],
-              ['skills', '✨ 스킬'],
-              ['stage', '🗺️ 스테이지'],
-              ['pets', '🐾 펫/퀘스트'],
+              ['currency', '{gold} 재화'],
+              ['character', '{hero} 캐릭터'],
+              ['equipment', '{battle} 장비'],
+              ['skills', '{dust} 스킬'],
+              ['stage', '{map} 스테이지'],
+              ['pets', '{paw} 펫/퀘스트'],
             ] as const
           ).map(([tabKey, label]) => (
             <button
@@ -161,7 +162,7 @@ export const DeveloperTestModal: React.FC<DeveloperTestModalProps> = ({
                 whiteSpace: 'nowrap',
               }}
             >
-              {label}
+              <MarkedText text={label} />
             </button>
           ))}
         </div>
@@ -221,7 +222,7 @@ export const DeveloperTestModal: React.FC<DeveloperTestModalProps> = ({
                 }
               />
               <CheatButton
-                label="✨ 별가루 +5,000"
+                label="{dust} 별가루 +5,000"
                 desc="환생 영구 재화 5,000개 획득"
                 onClick={() =>
                   applyCheat('별가루 +5,000', (prev) => ({
@@ -232,7 +233,7 @@ export const DeveloperTestModal: React.FC<DeveloperTestModalProps> = ({
                 }
               />
               <CheatButton
-                label="🔷 장비 강화석 +50"
+                label="{stone} 장비 강화석 +50"
                 desc="고대 유적 강화석 50개 획득"
                 onClick={() =>
                   applyCheat('강화석 +50', (prev) => ({
@@ -242,7 +243,7 @@ export const DeveloperTestModal: React.FC<DeveloperTestModalProps> = ({
                 }
               />
               <CheatButton
-                label="🌟 챕터 3 완료 및 환생 해금"
+                label="{star} 챕터 3 완료 및 환생 해금"
                 desc="최고 기록을 3-10으로 설정하여 환생 조건 즉시 해금"
                 onClick={() =>
                   applyCheat('환생 시스템 즉시 해금', (prev) => ({
@@ -628,7 +629,7 @@ export const DeveloperTestModal: React.FC<DeveloperTestModalProps> = ({
                 }}
               />
               <CheatButton
-                label="🎫 던전 입장권 3/3 충전 & 전 단계 해금"
+                label="{ticket} 던전 입장권 3/3 충전 & 전 단계 해금"
                 desc="3종 던전 입장권 리셋 및 1~5단계 해금"
                 highlight
                 onClick={() =>
@@ -692,15 +693,10 @@ export const DeveloperTestModal: React.FC<DeveloperTestModalProps> = ({
 
               <div style={{ gridColumn: '1 / -1', marginTop: '12px', borderTop: '1px solid #334155', paddingTop: '12px' }}>
                 <CheatButton
-                  label="⚠️ 세이브 데이터 완전 초기화"
+                  label="{warning} 세이브 데이터 완전 초기화"
                   desc="신규 설치 계정 상태로 즉시 롤백 (치트 상태 해제)"
                   danger
-                  onClick={() => {
-                    if (window.confirm('정말로 세이브 데이터를 완전 초기화하시겠습니까? 초기 상태로 돌아갑니다.')) {
-                      onResetSave();
-                      onClose();
-                    }
-                  }}
+                  onClick={onResetSave}
                 />
               </div>
             </div>
@@ -771,7 +767,7 @@ const CheatButton: React.FC<CheatButtonProps> = ({ label, desc, onClick, highlig
           marginBottom: '2px',
         }}
       >
-        {label}
+        <MarkedText text={label} />
       </span>
       <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>{desc}</span>
     </button>

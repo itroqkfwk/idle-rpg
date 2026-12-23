@@ -1,3 +1,4 @@
+import { SkillEmblem } from './RpgIcons';
 import React, { useState } from 'react';
 import { CharacterClassId } from '../types/game';
 import { Swords, Wand2, Shield, Sparkles, Heart, Zap, Flame, Crown, Check } from 'lucide-react';
@@ -116,13 +117,13 @@ export const ClassSelectScreen: React.FC<ClassSelectScreenProps> = ({ onConfirmC
               <span className="skills-preview-title">대표 스킬</span>
               <div className="skill-pills-row">
                 <div className="skill-preview-pill">
-                  <span>⚔️ 파워 슬래시</span>
+                  <span><SkillEmblem effectType="power_slash" size={18} /> 파워 슬래시</span>
                 </div>
                 <div className="skill-preview-pill">
-                  <span>🗡️ 더블 슬래시</span>
+                  <span><SkillEmblem effectType="double_slash" size={18} /> 더블 슬래시</span>
                 </div>
                 <div className="skill-preview-pill">
-                  <span>🌀 검기 방출</span>
+                  <span><SkillEmblem effectType="sword_wave" size={18} /> 검기 방출</span>
                 </div>
               </div>
             </div>
@@ -200,13 +201,13 @@ export const ClassSelectScreen: React.FC<ClassSelectScreenProps> = ({ onConfirmC
               <span className="skills-preview-title">대표 스킬</span>
               <div className="skill-pills-row">
                 <div className="skill-preview-pill">
-                  <span>🔮 매직 미사일</span>
+                  <span><SkillEmblem effectType="magic_missile" size={18} /> 매직 미사일</span>
                 </div>
                 <div className="skill-preview-pill">
-                  <span>🔥 파이어볼</span>
+                  <span><SkillEmblem effectType="fireball" size={18} /> 파이어볼</span>
                 </div>
                 <div className="skill-preview-pill">
-                  <span>⚡ 체인 라이트닝</span>
+                  <span><SkillEmblem effectType="chain_lightning" size={18} /> 체인 라이트닝</span>
                 </div>
               </div>
             </div>

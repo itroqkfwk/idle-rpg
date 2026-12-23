@@ -1,0 +1,171 @@
+/* Small pictograms retain their outlines at text size. */
+svg.insignia {
+  width:1.18em; height:1.18em; vertical-align:-.21em; display:inline-block; flex:none;
+  color:#ffdc88; fill:#996123; paint-order:stroke fill; stroke-linejoin:round;
+}
+svg:is(.mark-bolt,.mark-crown,.mark-star,.mark-dust) { color:#fff1a5; fill:#ffa926; }
+svg:is(.mark-sword,.mark-battle,.mark-calendar,.mark-alarm,.mark-hourglass) { color:#fff2cf; fill:#5879a4; }
+svg:is(.mark-shield,.mark-warning,.mark-skull,.mark-fire) { color:#ffb277; fill:#c04325; }
+svg:is(.mark-ice,.mark-moon,.mark-orbit) { color:#a5f4ff; fill:#346dd2; }
+svg:is(.mark-magic,.mark-piece,.mark-book) { color:#ebc4ff; fill:#9253bc; }
+svg:is(.mark-close,.mark-check) { color:inherit; fill:none; stroke-width:2.6; }
+.skill-preview-pill > span { display:inline-flex; gap:5px; align-items:center; }
+.monster-status-pill svg.insignia { width:1em; height:1em; }
+.loot-text svg { vertical-align:middle; }
+
+/* Trim sits in the panel background so it cannot cover scrolling content. */
+body .game-portal-backdrop {
+  outline:none;
+  background:radial-gradient(ellipse at center,#06101d55,#010711b8);
+  padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+  --wine:linear-gradient(#913c26,#512019 62%,#351519);
+  --inset-panel:inset 0 2px 6px #01071599,0 1px #fff1b411;
+}
+body .game-portal-backdrop > :is(.modal-content,.dungeon-result-card,.prestige-modal-container,.dev-modal-card,.mission-modal-panel,.codex-modal-panel) {
+  box-sizing:border-box;
+  min-width:0;
+  max-height:min(92dvh,100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  border:2px solid var(--brass);
+  border-radius:12px;
+  color:#f7f0dc;
+  background:linear-gradient(110deg,#152940,#091323 58%,#101e32);
+  box-shadow:var(--trim),0 18px 48px #01040dbb;
+  scrollbar-width:thin;
+  scrollbar-color:#a87c47 #0a1221;
+  overscroll-behavior:contain;
+}
+.game-portal-backdrop .modal-content:not(.gacha-modal-content) { max-width:440px; }
+.game-portal-backdrop .modal-content:is(.item-detail-modal-beveled,.stat-breakdown-modal,.skill-detail-modal-card,.settings-modal-content) {
+  --pad:clamp(11px,3.5vw,18px);
+  padding:0 var(--pad) var(--pad);
+  display:block;
+  overflow:auto;
+}
+.game-portal-backdrop :is(.breakdown-header,.detail-header-row,.settings-header,.prestige-modal-header,.mission-modal-header,.codex-modal-header) {
+  background:var(--wine);
+  border:0;
+  border-bottom:1px solid #d2a560;
+  box-shadow:inset 0 2px #ffdc8e40,0 3px 7px #04061173;
+  gap:7px;
+  padding:12px 15px;
+  flex:none;
+}
+.game-portal-backdrop :is(.breakdown-header,.detail-header-row,.settings-header) {
+  margin:0 calc(-1 * var(--pad)) 13px;
+  position:sticky; top:0; z-index:12;
+  padding-inline:var(--pad);
+}
+.game-portal-backdrop :is(.breakdown-title,.detail-item-title,.settings-title,.prestige-title,.mission-modal-title,.codex-title,.result-main-title,.offline-title,.reset-prompt h2) {
+  color:var(--vellum); font:900 clamp(16px,4vw,20px)/1.28 var(--book); text-shadow:0 2px #240e0b;
+}
+.game-portal-backdrop :is(.codex-subtitle,.prestige-subtitle,.mission-modal-sub) { color:#f2d4ad; line-height:1.45; word-break:keep-all; }
+.game-portal-backdrop :is(.breakdown-close-btn,.detail-close-x-btn,.settings-close-icon-btn,.mission-close-btn,.codex-close-btn,.prestige-close-btn) {
+  width:36px; height:36px; border-radius:50%; padding:0; flex:none;
+  display:grid; place-items:center; color:var(--vellum);
+  border:1px solid #ffd486;
+  background:radial-gradient(ellipse at 50% 10%,#bc603a,#601c12 72%);
+  box-shadow:inset 0 0 0 2px #582318,0 2px 4px #190900;
+}
+.game-portal-backdrop :is(.breakdown-close-btn,.detail-close-x-btn,.prestige-close-btn) svg { color:var(--vellum); width:17px; height:17px; }
+.game-portal-backdrop :is(.mission-header-icon,.codex-icon-badge,.offline-header-icon,.result-icon-circle) {
+  background:var(--enamel); border:1px solid var(--brass); box-shadow:var(--trim); color:#ffe5a2;
+}
+.game-portal-backdrop :is(.breakdown-sources-list,.breakdown-total-card,.result-stats-box,.detail-stats-dual-box,.stone-upgrade-status-panel,.settings-cheat-box,.stats-box-section) {
+  background:#060f1edb; border:1px solid #98806475; border-radius:7px; box-shadow:var(--inset-panel);
+}
+.game-portal-backdrop :is(.skill-preview-viewport,.detail-icon-stage) {
+  background:radial-gradient(ellipse at 50% 105%,#42628b,#172b48 55%,#080e1c);
+  border:1px solid #b08e54; box-shadow:var(--inset-panel);
+}
+.game-portal-backdrop .source-row { gap:8px; align-items:center; }
+.game-portal-backdrop .source-name { color:#d6dfef; word-break:keep-all; }
+.game-portal-backdrop .source-val { text-align:right; }
+.game-portal-backdrop :is(.btn-game,.result-btn,.prestige-action-btn,.prestige-cancel-btn,.modern-toggle-btn,.settings-cheat-submit-btn) {
+  border-radius:6px;
+  border:1px solid var(--edge,#847053);
+  color:var(--ink,#fff4d8);
+  background:var(--face,var(--enamel));
+  box-shadow:inset 0 1px #fff7dc45,inset 0 -2px #06080d55,0 2px 3px #01060c85;
+  text-shadow:0 1px 2px #12080499;
+  min-height:36px;
+  height:auto;
+  white-space:normal;
+  word-break:keep-all;
+}
+.game-portal-backdrop :is(.btn-game-gold,.retry-btn,.prestige-action-btn,.settings-cheat-submit-btn) {
+  --face:linear-gradient(#d59232,#994617 62%,#723110); --edge:#ffd37e;
+}
+.game-portal-backdrop :is(.btn-game-blue,.skill-preview-btn:first-child) {
+  --face:linear-gradient(#396899,#1d3965 60%,#122949); --edge:#8aaaca;
+}
+.game-portal-backdrop :is(.modern-toggle-btn.active,.btn-game-green) {
+  --face:linear-gradient(#247664,#124638); --edge:#69cd9c;
+}
+.game-portal-backdrop .btn-game-ruby { --face:var(--wine); --edge:#dd8062; }
+.game-portal-backdrop button:disabled { opacity:.68; filter:saturate(.4); cursor:default; }
+.game-portal-backdrop :is(button,input,summary):focus-visible { outline:2px solid #ffda78; outline-offset:2px; }
+@media(hover:hover) {
+  .game-portal-backdrop button:enabled:hover { filter:brightness(1.16); }
+}
+.game-portal-backdrop .settings-section-title { color:var(--vellum); font-weight:800; margin:5px 0; }
+.game-portal-backdrop .settings-options-list { gap:5px; }
+.game-portal-backdrop .settings-option-item { border:0; border-bottom:1px solid #82684861; padding:8px; border-radius:3px; }
+.game-portal-backdrop .modern-toggle-btn { min-width:51px; flex:none; }
+.game-portal-backdrop .option-desc { color:#b4c4dc; line-height:1.45; }
+.game-portal-backdrop .settings-cheat-box { margin-block:12px; padding:10px; }
+.game-portal-backdrop .settings-cheat-header { cursor:pointer; margin:0; color:#c1cadb; }
+.settings-cheat-header::after { content:"+"; margin-left:auto; }
+.settings-cheat-box[open] summary::after { content:"−"; }
+.settings-cheat-box[open] .settings-cheat-form { margin-top:10px; }
+.game-portal-backdrop .settings-cheat-input { min-width:0; }
+.game-portal-backdrop .settings-footer { justify-content:center; margin-top:12px; }
+.game-portal-backdrop .reset-prompt { text-align:center; padding:26px; }
+.reset-prompt > svg.insignia { font-size:30px; margin-bottom:10px; }
+.reset-prompt p { color:#d6dfed; line-height:1.7; font-size:14px; margin:16px 0 22px; word-break:keep-all; }
+.reset-prompt > div { display:grid; gap:9px; grid-template-columns:1fr 1fr; }
+body .game-portal-backdrop[role=dialog] > :is(.gacha-modal-content,.dungeon-result-card,.offline-modal-content,.reset-prompt) {
+  background: url('./sun-crest.svg') top center / 155px 24px no-repeat,radial-gradient(ellipse at 50% 0%,#29405b,#0c1729 65%);
+  padding-top:30px;
+}
+.game-portal-backdrop :is(.gacha-modal-content,.dungeon-result-card) > * { flex-shrink:0; }
+.game-portal-backdrop .dungeon-result-card { overflow:auto; }
+.game-portal-backdrop .result-sub-tag { letter-spacing:.12em; }
+.game-portal-backdrop .gacha-card { border-radius:9px; }
+.game-portal-backdrop .gacha-title-badge { border-radius:5px; }
+@media(min-width:1180px) {
+  body .game-portal-backdrop:has(> :is(.settings-modal-content,.item-detail-modal-beveled,.skill-detail-modal-card,.stat-breakdown-modal,.prestige-modal-container)) {
+    justify-content:flex-end; padding-right:3vw;
+    background:linear-gradient(90deg,#02081425,#020715c7);
+  }
+}
+@media(max-width:440px) {
+  .game-portal-backdrop :is(.mission-modal-header,.codex-modal-header,.prestige-modal-header) { padding:10px; }
+  .game-portal-backdrop .mission-modal-sub { display:none; }
+  .game-portal-backdrop .settings-option-item { gap:4px; }
+  .game-portal-backdrop .option-info > svg { flex:none; }
+  .game-portal-backdrop .btn-game { padding-inline:6px; }
+}
+.game-portal-backdrop .source-sub-desc { color:#a8b9d1; }
+.game-portal-backdrop .source-name { flex-shrink:0; max-width:62%; }
+.game-portal-backdrop .skill-detail-modal-card .source-val { word-break:keep-all; }
+.game-portal-backdrop .detail-item-title { min-width:0; overflow-wrap:anywhere; }
+.game-portal-backdrop .modern-toggle-btn.active { background:var(--face); border-color:var(--edge); }
+.game-portal-backdrop .prestige-reward-banner {
+  background:radial-gradient(ellipse at top,#263c64,#111d34);
+  border-color:#ad8a55;
+}
+.game-portal-backdrop .prestige-reward-top { flex-wrap:wrap; gap:4px; }
+.game-portal-backdrop .prestige-header-icon { font-size:22px; }
+.game-portal-backdrop .reward-unit { color:var(--vellum); }
+.game-portal-backdrop .prestige-modal-footer { background:#081323; border-color:#835f38; }
+.game-portal-backdrop .prestige-modal-content { scrollbar-color:#a87c47 #0a1221; scrollbar-width:thin; }
+.game-portal-backdrop .gacha-canvas-stage.stage-revealed { max-height:58px; }
+.game-portal-backdrop .gacha-actions { width:100%; }
+.game-portal-backdrop .gacha-resummon-btn span { display:inline; }
+@media(max-width:360px) {
+  .game-portal-backdrop .result-btn { padding-inline:4px; gap:4px; font-size:12px; }
+  .game-portal-backdrop .skill-detail-modal-card .source-row { flex-wrap:wrap; gap:4px; }
+  .game-portal-backdrop .skill-detail-modal-card :is(.source-val,.source-name) { max-width:100%; }
+  .game-portal-backdrop .skill-detail-modal-card .source-val { margin-left:auto; }
+  .game-portal-backdrop .prestige-modal-footer { padding-inline:10px; gap:6px; }
+}

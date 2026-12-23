@@ -1,3 +1,4 @@
+import { Insignia } from '../components/Insignia';
 import { Treasure } from '../components/Treasure';
 import React, { useState } from 'react';
 import { DungeonId, DungeonSaveState } from '../types/game';
@@ -89,8 +90,8 @@ export const DungeonPage: React.FC<DungeonPageProps> = ({
             </div>
 
             <div className="dungeon-policy-bar">
-              <span>📅 일일 입장: 던전별 {DAILY_DUNGEON_TICKETS}회 (자정 초기화 · {dungeons.lastResetDate})</span>
-              <span>⚠️ 입장 즉시 1회 차감 (포기/패배 시 미반환)</span>
+              <span><Insignia name="calendar" /> 일일 입장: 던전별 {DAILY_DUNGEON_TICKETS}회 (자정 초기화 · {dungeons.lastResetDate})</span>
+              <span><Insignia name="warning" /> 입장 즉시 1회 차감 (포기/패배 시 미반환)</span>
             </div>
           </div>
 
@@ -187,7 +188,7 @@ export const DungeonPage: React.FC<DungeonPageProps> = ({
                 <div className="dungeon-ticket-box" data-testid={`tickets-${dungeonId}`}>
                   <span className="ticket-box-label">남은 횟수</span>
                   <span className={`ticket-box-val ${progress.ticketsLeft === 0 ? 'ticket-empty' : ''}`}>
-                    🎫 {progress.ticketsLeft} / {DAILY_DUNGEON_TICKETS}
+                    <Insignia name="ticket" /> {progress.ticketsLeft} / {DAILY_DUNGEON_TICKETS}
                   </span>
                 </div>
               </div>
@@ -294,7 +295,7 @@ export const DungeonPage: React.FC<DungeonPageProps> = ({
                   <>
                     <Swords size={16} />
                     <span>
-                      {cfg.name} {selectedDiff}단계 입장 (🎫 -1)
+                      {cfg.name} {selectedDiff}단계 입장 (<Insignia name="ticket" /> -1)
                     </span>
                   </>
                 )}

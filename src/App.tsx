@@ -1,3 +1,4 @@
+import { ResetPrompt } from './components/ResetPrompt';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { MONSTER_ATTACK_INTERVAL, MONSTER_ATTACK_DURATION, MONSTER_CONTACT_MS, splitMonsterDamage } from './utils/monsterAttack';
 import {
@@ -127,6 +128,7 @@ export const App: React.FC = () => {
   const [summonSession, setSummonSession] = useState<{ id: string; results: SummonResultItem[] } | null>(null);
   const [summonVfxEvent, setSummonVfxEvent] = useState<{ id: string; rarity: EquipmentRarity; count: number } | null>(null);
   const isSummoningRef = useRef(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showDevModal, setShowDevModal] = useState(false);
   const [showPrestigeModal, setShowPrestigeModal] = useState(false);
@@ -701,7 +703,7 @@ export const App: React.FC = () => {
     lastMonsterAttackTimeRef.current = Date.now();
 
     setStageNotice(
-      `🏰 던전 종료 · 원래 스테이지 Ch.${curSave.stage.chapter}-${curSave.stage.stage} 자동 전투로 복귀했습니다.`
+      `{castle} 던전 종료 · 원래 스테이지 Ch.${curSave.stage.chapter}-${curSave.stage.stage} 자동 전투로 복귀했습니다.`
     );
     setTimeout(() => setStageNotice(null), 2400);
 
@@ -798,7 +800,7 @@ export const App: React.FC = () => {
       lastMonsterAttackTimeRef.current = Date.now();
 
       sound.playFanfare();
-      setStageNotice(`⚔️ [${cfg.name} · ${difficulty}단계] 입장! (입장권 1 소모)`);
+      setStageNotice(`{battle} [${cfg.name} · ${difficulty}단계] 입장! (입장권 1 소모)`);
       setTimeout(() => setStageNotice(null), 1800);
       setActiveTab('adventure');
       return true;
@@ -903,7 +905,7 @@ export const App: React.FC = () => {
         };
         activeDungeonRef.current = nextRun;
         setActiveDungeonRun(nextRun);
-        setStageNotice(`🌲 수련의 숲 Wave ${nextWave} / ${run.maxWave} 돌파!`);
+        setStageNotice(`{tree} 수련의 숲 Wave ${nextWave} / ${run.maxWave} 돌파!`);
         setTimeout(() => setStageNotice(null), 1200);
 
         setTimeout(() => {
@@ -983,17 +985,17 @@ export const App: React.FC = () => {
       if (stage.chapter < MAX_CHAPTER) {
         nextChapter = stage.chapter + 1;
         nextStageNum = 1;
-        setStageNotice(`🎉 챕터 ${nextChapter} 돌파!`);
+        setStageNotice(`{victory} 챕터 ${nextChapter} 돌파!`);
       } else {
         nextChapter = MAX_CHAPTER;
         nextStageNum = 10;
-        setStageNotice(`🎉 최종 챕터 ${MAX_CHAPTER}-10 ${currentMonster.name.replace(' [BOSS]', '')} 토벌 완료!`);
+        setStageNotice(`{victory} 최종 챕터 ${MAX_CHAPTER}-10 ${currentMonster.name.replace(' [BOSS]', '')} 토벌 완료!`);
       }
       setTimeout(() => setStageNotice(null), 1600);
     } else if (stage.stage < 10) {
       if (stage.killCount + 1 >= stage.killsRequired) {
         nextStageNum = stage.stage + 1;
-        setStageNotice(`⚔️ 스테이지 ${nextChapter}-${nextStageNum} 진입!`);
+        setStageNotice(`{battle} 스테이지 ${nextChapter}-${nextStageNum} 진입!`);
         setTimeout(() => setStageNotice(null), 1500);
       }
     }
@@ -1082,7 +1084,7 @@ export const App: React.FC = () => {
 
         if (!prev.hasPrestigeUnlocked && hasUnlockedPrestigeNow) {
           setTimeout(() => {
-            setStageNotice('🎉 [환생] 시스템 해금! 영구적인 별가루 성장이 가능합니다.');
+            setStageNotice('{victory} [환생] 시스템 해금! 영구적인 별가루 성장이 가능합니다.');
             setTimeout(() => setStageNotice(null), 3000);
           }, 600);
         }
@@ -1208,8 +1210,8 @@ export const App: React.FC = () => {
       bossPatternTimerRef.current = Date.now() - 2600;
       setStageNotice(
         currentMonster.id === 'c5_boss'
-          ? '💎 별빛 정원 수호자 2페이즈 돌입! [수정 폭발] 발동 개시!'
-          : '🌑 달그림자 수호자 2페이즈 돌입! [그림자 낙하] 발동 개시!'
+          ? '{gem} 별빛 정원 수호자 2페이즈 돌입! [수정 폭발] 발동 개시!'
+          : '{moon} 달그림자 수호자 2페이즈 돌입! [그림자 낙하] 발동 개시!'
       );
       setTimeout(() => setStageNotice(null), 2200);
     }
@@ -1540,8 +1542,8 @@ export const App: React.FC = () => {
         const comboBanner =
           combo === 3
             ? curClass === 'mage'
-              ? '✨ 3연타 마력폭발!'
-              : '⚡ 3연타 강타!'
+              ? '{dust} 3연타 마력폭발!'
+              : '{bolt} 3연타 강타!'
             : undefined;
         addDamageNumberRef.current(damage, isCrit, false, combo === 3, comboBanner);
         recentDamageLogRef.current.push({ time: Date.now(), amount: damage });
@@ -1690,19 +1692,19 @@ export const App: React.FC = () => {
 
       if (castSkill.synergyTrigger === 'shatter_lightning' && activeStatuses.some((s) => s.type === 'freeze')) {
         skillDamage = Math.floor(baseSkillDamage * 1.5);
-        synergyBanner = '⚡ Shatter Lightning (+50%)';
+        synergyBanner = '{bolt} Shatter Lightning (+50%)';
       } else if (castSkill.synergyTrigger === 'flame_burst' && activeStatuses.some((s) => s.type === 'burn')) {
         skillDamage = Math.floor(baseSkillDamage * 1.6);
-        synergyBanner = '🔥 Flame Burst (+60%)';
+        synergyBanner = '{fire} Flame Burst (+60%)';
       } else if (castSkill.synergyTrigger === 'cosmic_implosion') {
         skillDamage = Math.floor(baseSkillDamage * 1.6);
-        synergyBanner = '🌌 Cosmic Implosion (+60%)';
+        synergyBanner = '{orbit} Cosmic Implosion (+60%)';
       } else if (
         castSkill.synergyTrigger === 'armor_shatter' &&
         activeStatuses.some((s) => s.type === 'armor_break' || s.type === 'stun')
       ) {
         skillDamage = Math.floor(baseSkillDamage * 1.8);
-        synergyBanner = '⚔️ Armor Shatter (+80%)';
+        synergyBanner = '{battle} Armor Shatter (+80%)';
       }
 
       if (isAwakeningCast) {
@@ -1732,7 +1734,7 @@ export const App: React.FC = () => {
           setHitComboStep(3);
           setIsCriticalHit(true);
           setScreenShake('boss');
-          const title = `👑 ${castSkill.name}`;
+          const title = `{crown} ${castSkill.name}`;
           const label = synergyBanner && window.matchMedia('(max-width: 767px)').matches
             ? `${title} ${synergyBanner.match(/\(\+\d+%\)$/)?.[0] ?? ''}`.trim()
             : synergyBanner || title;
@@ -1874,7 +1876,7 @@ export const App: React.FC = () => {
         }
         const petMult = 0.38 + (pet.level - 1) * 0.08;
         const petDmg = Math.max(1, Math.floor(combatCalcRef.current.totalAtk * petMult));
-        addDamageNumberRef.current(petDmg, false, false, true, `🐾 ${pet.name}`);
+        addDamageNumberRef.current(petDmg, false, false, true, `{paw} ${pet.name}`);
         recentDamageLogRef.current.push({ time: Date.now(), amount: petDmg });
 
         setCurrentMonster((prev) => {
@@ -1907,7 +1909,7 @@ export const App: React.FC = () => {
       ) {
         lastBurnTickTimeRef.current = now;
         const burnDmg = Math.max(1, Math.floor(combatCalcRef.current.totalAtk * 0.15));
-        addDamageNumberRef.current(burnDmg, false, false, true, '🔥 화상');
+        addDamageNumberRef.current(burnDmg, false, false, true, '{fire} 화상');
         recentDamageLogRef.current.push({ time: now, amount: burnDmg });
         setCurrentMonster((prev) => {
           const nextHp = Math.max(0, prev.currentHp - burnDmg);
@@ -1926,7 +1928,7 @@ export const App: React.FC = () => {
       ) {
         lastShockTickTimeRef.current = now;
         const shockDmg = Math.max(1, Math.floor(combatCalcRef.current.totalAtk * 0.12));
-        addDamageNumberRef.current(shockDmg, false, false, true, '⚡ 감전');
+        addDamageNumberRef.current(shockDmg, false, false, true, '{bolt} 감전');
         recentDamageLogRef.current.push({ time: now, amount: shockDmg });
         setCurrentMonster((prev) => {
           const nextHp = Math.max(0, prev.currentHp - shockDmg);
@@ -2070,7 +2072,7 @@ export const App: React.FC = () => {
               setTimeout(() => setIsPlayerDefeated(false), 450);
               retreatBossToNormal(
                 prev.stage.chapter,
-                '💀 보스 특수 패턴에 쓰러졌습니다. 일반 스테이지로 복귀합니다.'
+                '{skull} 보스 특수 패턴에 쓰러졌습니다. 일반 스테이지로 복귀합니다.'
               );
               setTimeout(() => setStageNotice(null), 2000);
               const defeatedRetreatSave: GameSaveData = {
@@ -2137,7 +2139,7 @@ export const App: React.FC = () => {
             if (prev.stage.inBossFight) {
               retreatBossToNormal(
                 prev.stage.chapter,
-                '💀 보스에게 패배했습니다. 일반 스테이지로 복귀합니다.'
+                '{skull} 보스에게 패배했습니다. 일반 스테이지로 복귀합니다.'
               );
               setTimeout(() => setStageNotice(null), 2000);
               const bossDefeatSave: GameSaveData = {
@@ -2184,7 +2186,7 @@ export const App: React.FC = () => {
         if (newTime <= 0) {
           retreatBossToNormal(
             prev.stage.chapter,
-            '⏰ 보스 제한시간 초과! 일반 스테이지로 복귀합니다.'
+            '{alarm} 보스 제한시간 초과! 일반 스테이지로 복귀합니다.'
           );
           setTimeout(() => setStageNotice(null), 2000);
           const timedOutSave: GameSaveData = {
@@ -2299,7 +2301,7 @@ export const App: React.FC = () => {
     sound.playFanfare();
     confetti({ particleCount: 140, spread: 100, origin: { y: 0.45 } });
     setPrestigeVfxEvent({ id: `prestige_${Date.now()}` });
-    setStageNotice(`🌟 환생 완료! 별가루 +${rewardStardust.toLocaleString()} 획득과 함께 새롭게 각성합니다.`);
+    setStageNotice(`{star} 환생 완료! 별가루 +${rewardStardust.toLocaleString()} 획득과 함께 새롭게 각성합니다.`);
     setTimeout(() => setStageNotice(null), 3200);
 
     setSaveData((prev) => {
@@ -2409,13 +2411,13 @@ export const App: React.FC = () => {
         catItem.owned = true;
         catItem.ownedCount = Math.max(1, catItem.ownedCount || 1);
         catItem.pieces = catItem.pieces || 0;
-        toast = `✨ 신규 장비 [${catItem.name}] 획득! 도감 보유 효과 해금!`;
+        toast = `{dust} 신규 장비 [${catItem.name}] 획득! 도감 보유 효과 해금!`;
       } else {
         isNew = false;
         catItem.ownedCount = Math.max(1, catItem.ownedCount || 1) + 1;
         catItem.pieces = (catItem.pieces || 0) + pieceGain;
         duplicatePiecesGained = pieceGain;
-        toast = `🧩 [${catItem.name}] 중복 획득! 조각 +${pieceGain}개 누적 (보유 ${catItem.ownedCount}회)`;
+        toast = `{piece} [${catItem.name}] 중복 획득! 조각 +${pieceGain}개 누적 (보유 ${catItem.ownedCount}회)`;
       }
 
       // Smart Auto Equip if toggle is ON
@@ -2637,7 +2639,7 @@ export const App: React.FC = () => {
     setSaveData(updated);
 
     sound.playFanfare();
-    setStageNotice(`🔮 [${sourceItem.name}] 합성 성공! 상위 등급 [${acq.acquiredItem.name}] 획득!`);
+    setStageNotice(`{magic} [${sourceItem.name}] 합성 성공! 상위 등급 [${acq.acquiredItem.name}] 획득!`);
     setTimeout(() => setStageNotice(null), 1800);
   }, []);
 
@@ -2697,7 +2699,7 @@ export const App: React.FC = () => {
       saveDataRef.current = workingData;
       saveGameData(workingData);
       setSaveData(workingData);
-      setStageNotice(`🔮 장비 일괄 합성 완료! 총 ${totalSynthesized}회 상위 등급 합성 성공!`);
+      setStageNotice(`{magic} 장비 일괄 합성 완료! 총 ${totalSynthesized}회 상위 등급 합성 성공!`);
       setTimeout(() => setStageNotice(null), 1800);
     }
   }, []);
@@ -2753,7 +2755,7 @@ export const App: React.FC = () => {
       saveGameData(updated);
       setSaveData(updated);
 
-      setStageNotice(`⚔️ 장비 일괄 강화 완료! 총 ${totalUpgrades}회 레벨업`);
+      setStageNotice(`{battle} 장비 일괄 강화 완료! 총 ${totalUpgrades}회 레벨업`);
       setTimeout(() => setStageNotice(null), 1600);
     }
   }, []);
@@ -2794,7 +2796,7 @@ export const App: React.FC = () => {
     saveGameData(updated);
     setSaveData(updated);
 
-    setStageNotice('⚔️ 최고 장비 일괄 장착 완료!');
+    setStageNotice('{battle} 최고 장비 일괄 장착 완료!');
     setTimeout(() => setStageNotice(null), 1600);
   }, []);
 
@@ -2840,7 +2842,7 @@ export const App: React.FC = () => {
     const prev = saveDataRef.current;
 
     if (prev.stats.gems < cost) {
-      setStageNotice('💎 보석이 부족하여 장비를 소환할 수 없습니다.');
+      setStageNotice('{gem} 보석이 부족하여 장비를 소환할 수 없습니다.');
       setTimeout(() => setStageNotice(null), 1600);
       return;
     }
@@ -3092,7 +3094,7 @@ export const App: React.FC = () => {
       });
 
       if (totalUpgrades > 0) {
-        setStageNotice(`✨ 스킬 일괄 강화 완료! 총 ${totalUpgrades}회 레벨업`);
+        setStageNotice(`{dust} 스킬 일괄 강화 완료! 총 ${totalUpgrades}회 레벨업`);
         setTimeout(() => setStageNotice(null), 1600);
 
         return {
@@ -3125,7 +3127,7 @@ export const App: React.FC = () => {
       ];
 
       setStageNotice(
-        `⚡ ${activeClass === 'warrior' ? '전사' : '마법사'} ${isBoss ? '보스 레이드' : '웨이브 사냥'} 최적 스킬이 자동 장착되었습니다!`
+        `{bolt} ${activeClass === 'warrior' ? '전사' : '마법사'} ${isBoss ? '보스 레이드' : '웨이브 사냥'} 최적 스킬이 자동 장착되었습니다!`
       );
       setTimeout(() => setStageNotice(null), 1600);
 
@@ -3198,8 +3200,8 @@ export const App: React.FC = () => {
 
       setStageNotice(
         count === 1
-          ? `🔮 ${curClass === 'warrior' ? '전사' : '마법사'} 스킬 비급서 획득!`
-          : `🔮 ${curClass === 'warrior' ? '전사' : '마법사'} 스킬 비급서 10연속 소환 완료!`
+          ? `{magic} ${curClass === 'warrior' ? '전사' : '마법사'} 스킬 비급서 획득!`
+          : `{magic} ${curClass === 'warrior' ? '전사' : '마법사'} 스킬 비급서 10연속 소환 완료!`
       );
       setTimeout(() => setStageNotice(null), 1500);
 
@@ -3321,7 +3323,7 @@ export const App: React.FC = () => {
       sound.playFanfare();
       confetti({ particleCount: 45, spread: 60, origin: { y: 0.55 } });
       setStageNotice(
-        `🎉 미션 완료! +${m.rewardGold.toLocaleString()} G / +${m.rewardGems} 보석${
+        `{victory} 미션 완료! +${m.rewardGold.toLocaleString()} G / +${m.rewardGems} 보석${
           m.rewardStones > 0 ? ` / +${m.rewardStones} 강화석` : ''
         }`
       );
@@ -3412,7 +3414,7 @@ export const App: React.FC = () => {
       };
     });
 
-    setStageNotice(`👑 [${isWarrior ? '소드마스터' : '아크메이지'}] 전직 및 각성기 해금 완료!`);
+    setStageNotice(`{crown} [${isWarrior ? '소드마스터' : '아크메이지'}] 전직 및 각성기 해금 완료!`);
     setTimeout(() => setStageNotice(null), 2500);
   };
 
@@ -3463,7 +3465,7 @@ export const App: React.FC = () => {
     setComboCompletedCount(0);
     skillsCastSinceBasicRef.current = 1;
 
-    setStageNotice(`⚔️ [${newClassId === 'warrior' ? '전사' : '마법사'}] 직업으로 변경되었습니다.`);
+    setStageNotice(`{battle} [${newClassId === 'warrior' ? '전사' : '마법사'}] 직업으로 변경되었습니다.`);
     setTimeout(() => setStageNotice(null), 2000);
   };
 
@@ -3497,14 +3499,14 @@ export const App: React.FC = () => {
   };
 
   const handleResetData = () => {
-    if (window.confirm('정말로 게임 데이터를 초기화하시겠습니까? 모든 진행 상황이 초기화됩니다.')) {
-      const fresh = getDefaultSaveData();
-      saveGameData(fresh);
-      setSaveData(fresh);
-      setCurrentMonster(getMonsterForStage(1, 1));
-      setShowSettings(false);
-      sound.playTap();
-    }
+    setConfirmReset(false);
+    setShowDevModal(false);
+    const fresh = getDefaultSaveData();
+    saveGameData(fresh);
+    setSaveData(fresh);
+    setCurrentMonster(getMonsterForStage(1, 1));
+    setShowSettings(false);
+    sound.playTap();
   };
 
   const handleFirstClassSelect = (chosenClass: CharacterClassId) => {
@@ -3950,6 +3952,8 @@ export const App: React.FC = () => {
         />
       )}
 
+      {confirmReset && <ResetPrompt onCancel={() => setConfirmReset(false)} onConfirm={handleResetData} />}
+
       {showSettings && (
         <SettingsModal
           settings={settings}
@@ -3963,7 +3967,7 @@ export const App: React.FC = () => {
               else sound.stopBgm();
             }
           }}
-          onResetData={handleResetData}
+          onResetData={() => setConfirmReset(true)}
           onOpenDevModal={() => {
             setShowSettings(false);
             setShowDevModal(true);
@@ -3978,7 +3982,7 @@ export const App: React.FC = () => {
           onClose={() => setShowDevModal(false)}
           saveData={saveData}
           onUpdateSaveData={(updater) => setSaveData(updater)}
-          onResetSave={handleResetData}
+          onResetSave={() => setConfirmReset(true)}
           onTriggerBoss={handleChallengeBoss}
         />
       )}

@@ -1,3 +1,4 @@
+import { Insignia } from './Insignia';
 import React from 'react';
 import { ActiveDungeonRun } from '../types/game';
 import { DUNGEONS_DATA, DAILY_DUNGEON_TICKETS } from '../data/dungeons';
@@ -109,7 +110,7 @@ export const DungeonResultModal: React.FC<DungeonResultModalProps> = ({
               </div>
               <div className="result-stat-row highlight-gold">
                 <span>정산 획득 골드</span>
-                <strong data-testid="result-gold">🪙 +{result.accumulatedGold.toLocaleString()} G</strong>
+                <strong data-testid="result-gold"><Insignia name="gold" /> +{result.accumulatedGold.toLocaleString()} G</strong>
               </div>
             </>
           )}
@@ -124,12 +125,12 @@ export const DungeonResultModal: React.FC<DungeonResultModalProps> = ({
               </div>
               <div className="result-stat-row highlight-exp">
                 <span>정산 획득 경험치</span>
-                <strong data-testid="result-exp">✨ +{result.accumulatedExp.toLocaleString()} EXP</strong>
+                <strong data-testid="result-exp"><Insignia name="dust" /> +{result.accumulatedExp.toLocaleString()} EXP</strong>
               </div>
               {(result.levelsGained || 0) > 0 && (
                 <div className="result-stat-row highlight-lvl">
                   <span>성장 레벨 상승</span>
-                  <strong>🆙 +{result.levelsGained} 레벨업!</strong>
+                  <strong><Insignia name="level" /> +{result.levelsGained} 레벨업!</strong>
                 </div>
               )}
             </>
@@ -143,12 +144,12 @@ export const DungeonResultModal: React.FC<DungeonResultModalProps> = ({
               </div>
               <div className="result-stat-row highlight-stone">
                 <span>획득 장비 강화석</span>
-                <strong data-testid="result-stones">🔷 +{result.accumulatedStones.toLocaleString()}개</strong>
+                <strong data-testid="result-stones"><Insignia name="stone" /> +{result.accumulatedStones.toLocaleString()}개</strong>
               </div>
               {result.accumulatedGold > 0 && (
                 <div className="result-stat-row highlight-gold">
                   <span>추가 획득 골드</span>
-                  <strong>🪙 +{result.accumulatedGold.toLocaleString()} G</strong>
+                  <strong><Insignia name="gold" /> +{result.accumulatedGold.toLocaleString()} G</strong>
                 </div>
               )}
             </>
@@ -166,7 +167,7 @@ export const DungeonResultModal: React.FC<DungeonResultModalProps> = ({
           >
             <RotateCcw size={15} />
             <span>
-              다시 도전 (🎫 {ticketsLeft}/{DAILY_DUNGEON_TICKETS})
+              재도전 <Insignia name="ticket" /> {ticketsLeft}/{DAILY_DUNGEON_TICKETS}
             </span>
           </button>
 

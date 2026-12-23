@@ -1,3 +1,4 @@
+import { Insignia, MarkedText } from './Insignia';
 import React, { useState, useEffect, useRef } from 'react';
 import { Monster, DamageNumberData, MonsterStatusEffect, BossPatternType, BossPatternVfxEvent } from '../types/game';
 import { Skull } from 'lucide-react';
@@ -21,12 +22,12 @@ interface EnemyCharacterProps {
   bossPatternVfxEvent?: BossPatternVfxEvent | null;
 }
 
-const STATUS_META: Record<MonsterStatusEffect['type'], { label: string; icon: string; color: string; bg: string }> = {
-  burn: { label: '화상', icon: '🔥', color: '#fb923c', bg: 'rgba(234, 88, 12, 0.32)' },
-  freeze: { label: '빙결', icon: '❄️', color: '#38bdf8', bg: 'rgba(2, 132, 199, 0.35)' },
-  shock: { label: '감전', icon: '⚡', color: '#facc15', bg: 'rgba(202, 138, 4, 0.32)' },
-  armor_break: { label: '방어파쇄', icon: '🛡️', color: '#f43f5e', bg: 'rgba(225, 29, 72, 0.32)' },
-  stun: { label: '기절', icon: '💫', color: '#fde047', bg: 'rgba(217, 119, 6, 0.35)' },
+const STATUS_META: Record<MonsterStatusEffect['type'], { label: string; icon: React.ReactNode; color: string; bg: string }> = {
+  burn: { label: '화상', icon: <Insignia name="fire" />, color: '#fb923c', bg: 'rgba(234, 88, 12, 0.32)' },
+  freeze: { label: '빙결', icon: <Insignia name="ice" />, color: '#38bdf8', bg: 'rgba(2, 132, 199, 0.35)' },
+  shock: { label: '감전', icon: <Insignia name="bolt" />, color: '#facc15', bg: 'rgba(202, 138, 4, 0.32)' },
+  armor_break: { label: '방어파쇄', icon: <Insignia name="shield" />, color: '#f43f5e', bg: 'rgba(225, 29, 72, 0.32)' },
+  stun: { label: '기절', icon: <Insignia name="star" />, color: '#fde047', bg: 'rgba(217, 119, 6, 0.35)' },
 };
 
 export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
@@ -298,7 +299,7 @@ export const EnemyCharacter: React.FC<EnemyCharacterProps> = ({
               className={`monster-dmg-pop ${dmg.isSkill ? 'dmg-skill' : dmg.isCritical ? 'dmg-crit' : 'dmg-normal'}`}
             >
               {dmg.isSkill ? (
-                <span className="skill-burst-label">{dmg.skillName ?? 'SKILL!'}</span>
+                <span className="skill-burst-label"><MarkedText text={dmg.skillName ?? 'SKILL!'} /></span>
               ) : dmg.isCritical ? (
                 <span className="crit-burst-label">CRIT!</span>
               ) : null}

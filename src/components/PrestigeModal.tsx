@@ -1,3 +1,4 @@
+import { Insignia } from './Insignia';
 import React from 'react';
 import { Sparkles, RotateCcw, ShieldCheck, AlertCircle, X, Award, ChevronRight } from 'lucide-react';
 import { StageState, CharacterStats } from '../types/game';
@@ -54,13 +55,13 @@ export const PrestigeModal: React.FC<PrestigeModalProps> = ({
         {/* Header */}
         <div className="prestige-modal-header">
           <div className="prestige-header-title-row">
-            <span className="prestige-header-icon">🌟</span>
+            <span className="prestige-header-icon"><Insignia name="star" /></span>
             <div>
-              <h2 className="prestige-title">시간의 윤회 — 환생 (Prestige)</h2>
+              <h2 className="prestige-title">시간의 윤회 · 환생</h2>
               <p className="prestige-subtitle">현재의 시공간을 초월하여 영구적인 별빛의 힘을 부여받습니다.</p>
             </div>
           </div>
-          <button className="prestige-close-btn" onClick={() => { sound.playTap(); onClose(); }}>
+          <button aria-label="환생 창 닫기" className="prestige-close-btn" onClick={() => { sound.playTap(); onClose(); }}>
             <X size={18} />
           </button>
         </div>
@@ -69,13 +70,13 @@ export const PrestigeModal: React.FC<PrestigeModalProps> = ({
           {/* Stardust Reward Callout */}
           <div className="prestige-reward-banner">
             <div className="prestige-reward-top">
-              <span className="prestige-reward-label">환생 시 획득 가능한 영구 재화</span>
-              <span className="prestige-bonus-tag">현재 환생 {prestigeCount}회 (+{prestigeBonusPercent}%)</span>
+              <span className="prestige-reward-label">예상 보상</span>
+              <span className="prestige-bonus-tag">환생 {prestigeCount}회 (+{prestigeBonusPercent}%)</span>
             </div>
             <div className="prestige-reward-amount">
               <Sparkles className="sparkle-spin" size={26} color="#fbbf24" />
               <span className="reward-number">+{expectedStardust.toLocaleString()}</span>
-              <span className="reward-unit">별가루 (Stardust)</span>
+              <span className="reward-unit">별가루</span>
             </div>
             {/* Calculation Breakdown Chips */}
             <div className="prestige-breakdown-row">
@@ -160,7 +161,7 @@ export const PrestigeModal: React.FC<PrestigeModalProps> = ({
             onClick={handleConfirm}
           >
             <Sparkles size={16} />
-            <span>환생 실행 및 별가루 +{expectedStardust.toLocaleString()} 수령</span>
+            <span>환생하기 (+{expectedStardust.toLocaleString()})</span>
             <ChevronRight size={16} />
           </button>
         </div>

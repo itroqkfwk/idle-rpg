@@ -34,6 +34,7 @@ try {
       await page.waitForTimeout(320);
       const conflicts = await page.evaluate(() => {
         const issues = [];
+        if (/[\p{Extended_Pictographic}★]|\{[a-z]+\}/u.test(document.body.innerText)) issues.push('unrendered icon');
         const bounds = selector => document.querySelector(selector)?.getBoundingClientRect();
         function separate(a,b) {
           const x = bounds(a), y = bounds(b);
@@ -72,6 +73,25 @@ try {
       if (process.env.UI_CAPTURE) await page.screenshot({ path: process.env.UI_CAPTURE + '/' + width + '-' + tab + '.png' });
     }
     await page.locator('.drawer-close-btn').click();
+    if ([320,390,768,1280,1920].includes(width)) {
+      await page.locator('.settings-circle-btn').click();
+      const settings = page.locator('.settings-modal-content');
+      await settings.waitFor();
+      assert.equal(await settings.getByRole('switch').count(), 7);
+      await settings.locator('.reset-data-btn').click();
+      const prompt = page.locator('.reset-prompt');
+      await prompt.waitFor();
+      assert.equal(await page.locator('[role=dialog]').count(), 2);
+      assert.equal(await prompt.locator('[data-initial-focus]').evaluate(el => el === document.activeElement), true);
+      assert.equal(await prompt.locator('.mark-warning').count(), 1);
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(await prompt.evaluate(el => el.contains(document.activeElement)), true);
+      await page.keyboard.press('Escape');
+      await prompt.waitFor({ state:'hidden' });
+      assert.equal(await settings.locator('.reset-data-btn').evaluate(el => el === document.activeElement), true);
+      await page.keyboard.press('Escape');
+      await settings.waitFor({ state:'hidden' });
+    }
     console.log(width, height, 'OK');
   }
   assert.deepEqual(errors, []);

@@ -1,3 +1,4 @@
+import { Insignia } from './Insignia';
 import React from 'react';
 import { Sparkles, Moon } from 'lucide-react';
 import { GameModalPortal } from './GameModalPortal';
@@ -47,7 +48,7 @@ export const OfflineModal: React.FC<OfflineModalProps> = ({
           <div className="stat-divider" />
           <div className="offline-stat-row">
             <span className="stat-label">획득 골드</span>
-            <span className="stat-val gold-val">+{gold.toLocaleString()} 🪙</span>
+            <span className="stat-val gold-val">+{gold.toLocaleString()} <Insignia name="gold" /></span>
           </div>
           <div className="offline-stat-row">
             <span className="stat-label">획득 경험치</span>
